@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Make a suggestion · Voyacosmo Book Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #14173a; --deep: #0e1029; --panel: #1d2150; --land: #262b66;
+    --ink: #ece8f6; --muted: #a3a8d8; --star: #f0b25c; --paper: #ded6c6;
+    --line: rgba(163,168,216,.25);
+    --serif: "Young Serif", Georgia, "Times New Roman", serif;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse 80% 40% at 75% 0%, #2b2f7a 0%, transparent 70%), var(--night); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--star); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 22px 22px 64px; }
+  .logo { --s: 72px; display: inline-block; position: relative; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 2px rgba(222,214,198,.35), 0 8px 22px rgba(0,0,0,.4); }
+  .logo img { position: absolute; width: calc(var(--s) * 1.2065); max-width: none; left: calc(var(--s) * -0.1027); top: calc(var(--s) * -0.0992); }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1.1; margin: 22px 0 8px; }
+  p.lede { color: var(--muted); margin: 0 0 26px; }
+  form, .done { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  label { display: block; font-weight: 600; font-size: .95rem; margin: 0 0 6px; }
+  label .opt { color: var(--muted); font-weight: 400; }
+  .field { position: relative; margin-bottom: 20px; }
+  input, select, textarea { width: 100%; background: var(--deep); color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 16px; }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: var(--star); outline: none; }
+  .hint { color: var(--muted); font-size: .85rem; margin: 6px 0 0; min-height: 1.2em; }
+  .list { position: absolute; left: 0; right: 0; top: calc(100% - 4px); z-index: 10; margin: 0; padding: 4px; list-style: none; background: var(--deep); border: 1.5px solid var(--star); border-radius: 10px; box-shadow: 0 14px 30px rgba(0,0,0,.5); max-height: 300px; overflow-y: auto; }
+  .list[hidden] { display: none; }
+  .list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+  .list button:hover, .list button:focus-visible { background: var(--panel); }
+  .list .p { display: block; font-weight: 500; }
+  .list .s { display: block; color: var(--muted); font-size: .85rem; }
+  .btn { background: var(--star); color: #1a1530; font: inherit; font-weight: 600; border: 0; padding: 13px 26px; border-radius: 999px; cursor: pointer; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--star); }
+  .err { color: #ffb4a8; margin: 14px 0 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .done h2 { font-family: var(--serif); font-weight: 400; margin: 0 0 8px; font-size: 1.6rem; }
+  .done p { color: var(--muted); margin: 0 0 20px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="logo" href="/" aria-label="Voyacosmo Book Club home"><img src="logo.png" alt="Voyacosmo Book Club"></a>
+  <h1>Make a suggestion</h1>
+  <p class="lede">Suggest a book for the club to read, or an idea for something we could do together.</p>
+
+  <form id="form" autocomplete="off">
+    <div class="field">
+      <label for="type">What are you suggesting?</label>
+      <select id="type">
+        <option value="Book">A book</option>
+        <option value="Activity">A book club activity</option>
+      </select>
+    </div>
+
+    <div id="bookFields">
+      <div class="field">
+        <label for="title">Book title</label>
+        <input id="title" maxlength="200" required placeholder="Start typing a title" role="combobox" aria-expanded="false" aria-controls="titleList">
+        <ul class="list" id="titleList" role="listbox" hidden></ul>
+        <p class="hint" id="titleHint">Pick a result to fill in the author and country.</p>
+      </div>
+      <div class="field">
+        <label for="author">Author</label>
+        <input id="author" maxlength="200" required>
+      </div>
+      <div class="field">
+        <label for="country">Country</label>
+        <input id="country" maxlength="100" list="countryList" required>
+        <datalist id="countryList"></datalist>
+        <p class="hint" id="countryHint"></p>
+      </div>
+    </div>
+
+    <div id="activityFields" hidden>
+      <div class="field">
+        <label for="activity">Your idea</label>
+        <textarea id="activity" maxlength="1500" placeholder="A potluck themed on the book, a trip to a bookstore, a film night…"></textarea>
+      </div>
+      <div class="field">
+        <label for="place">Location <span class="opt">(optional)</span></label>
+        <input id="place" maxlength="300" placeholder="Search for a restaurant, store, park…" role="combobox" aria-expanded="false" aria-controls="placeList">
+        <ul class="list" id="placeList" role="listbox" hidden></ul>
+        <p class="hint">Pick a result, or type your own.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="name">Your name <span class="opt">(optional)</span></label>
+      <input id="name" maxlength="100">
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input id="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <button class="btn" id="send" type="submit">Send suggestion</button>
+    <p class="err" id="err" role="alert" hidden></p>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h2>Thank you</h2>
+    <p>Your suggestion is in. We'll take a look.</p>
+    <button class="btn ghost" id="again" type="button">Make another suggestion</button>
+  </div>
+</div>
+
+<script>
+  /* Paste your Google Apps Script web app URL here (see setup steps). */
+  const ENDPOINT = "PASTE_WEB_APP_URL_HERE";
+
+  const $ = s => document.querySelector(s);
+  const COUNTRIES = ["Afghanistan","Albania","Algeria","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bangladesh","Belarus","Belgium","Bolivia","Bosnia and Herz.","Botswana","Brazil","Bulgaria","Cambodia","Cameroon","Canada","Chile","China","Colombia","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Dem. Rep. Congo","Denmark","Dominican Rep.","Ecuador","Egypt","El Salvador","Estonia","Ethiopia","Finland","France","Georgia","Germany","Ghana","Greece","Guatemala","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kosovo","Latvia","Lebanon","Libya","Lithuania","Malaysia","Mexico","Moldova","Mongolia","Morocco","Mozambique","Myanmar","Nepal","Netherlands","New Zealand","Nicaragua","Nigeria","North Korea","Norway","Pakistan","Palestine","Panama","Paraguay","Peru","Philippines","Poland","Portugal","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Serbia","Singapore","Slovakia","Slovenia","Somalia","South Africa","South Korea","Spain","Sri Lanka","Sudan","Sweden","Switzerland","Syria","Taiwan","Tanzania","Thailand","Tunisia","Turkey","Uganda","Ukraine","United Kingdom","United States of America","Uruguay","Uzbekistan","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
+  $("#countryList").innerHTML = COUNTRIES.map(c => `<option value="${c}">`).join("");
+
+  /* Wikidata country names -> the spellings the site's world map uses */
+  const COUNTRY_FIX = {
+    "United States": "United States of America", "Czech Republic": "Czechia",
+    "Democratic Republic of the Congo": "Dem. Rep. Congo", "Republic of the Congo": "Congo",
+    "Bosnia and Herzegovina": "Bosnia and Herz.", "Dominican Republic": "Dominican Rep.",
+    "Central African Republic": "Central African Rep.", "South Sudan": "S. Sudan",
+    "Equatorial Guinea": "Eq. Guinea", "Ivory Coast": "Côte d'Ivoire", "Eswatini": "eSwatini",
+    "People's Republic of China": "China", "Russian Federation": "Russia", "Burma": "Myanmar",
+    "Kingdom of the Netherlands": "Netherlands", "Republic of Ireland": "Ireland",
+    "State of Palestine": "Palestine"
+  };
+  const fixCountry = n => COUNTRY_FIX[n] || n;
+
+  /* Book vs activity toggle */
+  const typeSel = $("#type");
+  function setType() {
+    const isBook = typeSel.value === "Book";
+    $("#bookFields").hidden = !isBook;
+    $("#activityFields").hidden = isBook;
+    $("#title").required = $("#author").required = $("#country").required = isBook;
+    $("#activity").required = !isBook;
+  }
+  typeSel.addEventListener("change", setType);
+  setType();
+
+  /* Generic type-ahead: fetcher(q) -> [{primary, secondary, ...}], onPick(item) */
+  function typeahead(input, list, fetcher, onPick) {
+    let timer, seq = 0;
+    const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); };
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 3) { close(); return; }
+      timer = setTimeout(async () => {
+        const mine = ++seq;
+        let items = [];
+        try { items = await fetcher(q); } catch (e) { items = []; }
+        if (mine !== seq) return;
+        list.innerHTML = "";
+        items.forEach(it => {
+          const li = document.createElement("li");
+          const b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("role", "option");
+          const p = Object.assign(document.createElement("span"), { className: "p", textContent: it.primary });
+          const s = Object.assign(document.createElement("span"), { className: "s", textContent: it.secondary || "" });
+          b.append(p, s);
+          b.addEventListener("click", () => { close(); onPick(it); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        list.hidden = !items.length;
+        input.setAttribute("aria-expanded", String(!!items.length));
+      }, 350);
+    });
+    list.addEventListener("mousedown", e => e.preventDefault());
+    input.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.addEventListener("click", e => { if (!list.contains(e.target) && e.target !== input) close(); });
+  }
+
+  /* Books: Open Library search, then author country via Wikidata */
+  let picked = null, countryTouched = false;
+  $("#country").addEventListener("input", () => { countryTouched = true; });
+  $("#title").addEventListener("input", () => { picked = null; });
+
+  async function searchBooks(q) {
+    const url = "https://openlibrary.org/search.json?limit=6&fields=title,author_name,author_key,first_publish_year,isbn&title=" + encodeURIComponent(q);
+    const j = await (await fetch(url)).json();
+    return (j.docs || []).filter(d => d.title).map(d => ({
+      primary: d.title,
+      secondary: [(d.author_name || [])[0], d.first_publish_year].filter(Boolean).join(", "),
+      title: d.title,
+      author: (d.author_name || [])[0] || "",
+      authorKey: (d.author_key || [])[0] || "",
+      isbn: (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || ""
+    }));
+  }
+
+  const wd = id => fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&languages=en&props=claims|labels&ids=${id}`)
+    .then(r => r.json()).then(j => j.entities[id]);
+  function claimId(ent, prop) {
+    const all = (ent.claims && ent.claims[prop] || []).filter(c => c.rank !== "deprecated" && c.mainsnak && c.mainsnak.datavalue);
+    const current = all.filter(c => !(c.qualifiers && c.qualifiers.P582));
+    const best = current.find(c => c.rank === "preferred") || current[0] || all[0];
+    return best ? best.mainsnak.datavalue.value.id : null;
+  }
+  async function lookupCountry(authorKey) {
+    const a = await (await fetch(`https://openlibrary.org/authors/${authorKey}.json`)).json();
+    const q = a.remote_ids && a.remote_ids.wikidata;
+    if (!q) return "";
+    const person = await wd(q);
+    let cid = null;
+    const birth = claimId(person, "P19");
+    if (birth) cid = claimId(await wd(birth), "P17");
+    if (!cid) cid = claimId(person, "P27");
+    if (!cid) return "";
+    const c = await wd(cid);
+    return fixCountry((c.labels && c.labels.en && c.labels.en.value) || "");
+  }
+
+  typeahead($("#title"), $("#titleList"), searchBooks, async it => {
+    picked = it;
+    $("#title").value = it.title;
+    $("#author").value = it.author;
+    const hint = $("#countryHint");
+    if (countryTouched && $("#country").value) return;
+    if (!it.authorKey) { hint.textContent = "Add the country yourself."; return; }
+    hint.textContent = "Looking up the author's country…";
+    try {
+      const c = await lookupCountry(it.authorKey);
+      if (picked !== it) return;
+      if (c && !countryTouched) { $("#country").value = c; hint.textContent = "Guessed from the author's birthplace. Change it if the book is from somewhere else."; }
+      else hint.textContent = c ? "" : "Couldn't find it. Add the country yourself.";
+    } catch (e) { hint.textContent = "Couldn't look it up. Add the country yourself."; }
+  });
+
+  /* Locations: Photon (OpenStreetMap data), built for type-ahead */
+  async function searchPlaces(q) {
+    const j = await (await fetch("https://photon.komoot.io/api/?limit=6&lang=en&q=" + encodeURIComponent(q))).json();
+    return (j.features || []).map(f => {
+      const p = f.properties || {};
+      const street = [p.street, p.housenumber].filter(Boolean).join(" ");
+      const name = p.name || street;
+      const rest = [p.name ? street : "", p.city || p.town || p.village || p.district, p.state, p.country].filter(Boolean).join(", ");
+      return { primary: name, secondary: rest, value: [name, rest].filter(Boolean).join(", ") };
+    }).filter(x => x.primary);
+  }
+  typeahead($("#place"), $("#placeList"), searchPlaces, it => { $("#place").value = it.value; });
+
+  /* Send */
+  const form = $("#form"), err = $("#err"), send = $("#send");
+  const showErr = m => { err.textContent = m; err.hidden = false; };
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    err.hidden = true;
+    if ($("#website").value) { form.hidden = true; $("#done").hidden = false; return; }   // spam trap
+    if (ENDPOINT.startsWith("PASTE")) { showErr("This page isn't connected yet."); return; }
+    try {
+      const last = Number(localStorage.getItem("vc_last") || 0);
+      if (Date.now() - last < 20000) { showErr("Please wait a moment before sending another."); return; }
+    } catch (x) {}
+    const isBook = typeSel.value === "Book";
+    const body = new URLSearchParams({
+      type: typeSel.value,
+      title: isBook ? $("#title").value.trim() : "",
+      author: isBook ? $("#author").value.trim() : "",
+      country: isBook ? $("#country").value.trim() : "",
+      isbn: isBook && picked ? picked.isbn : "",
+      activity: isBook ? "" : $("#activity").value.trim(),
+      location: isBook ? "" : $("#place").value.trim(),
+      name: $("#name").value.trim(),
+      website: ""
+    });
+    send.disabled = true; send.textContent = "Sending…";
+    try {
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
+      try { localStorage.setItem("vc_last", String(Date.now())); } catch (x) {}
+      form.hidden = true; $("#done").hidden = false;
+    } catch (x) {
+      showErr("Couldn't send that. Check your connection and try again.");
+    }
+    send.disabled = false; send.textContent = "Send suggestion";
+  });
+  $("#again").addEventListener("click", () => {
+    form.reset(); picked = null; countryTouched = false; $("#countryHint").textContent = "";
+    setType(); $("#done").hidden = true; form.hidden = false;
+  });
+</script>
+</body>
+</html>
