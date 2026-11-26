@@ -89,6 +89,11 @@
         <textarea id="activity" maxlength="1500" placeholder="A potluck themed on the book, a trip to a bookstore, a film night…"></textarea>
       </div>
       <div class="field">
+        <label for="actCountry">Country</label>
+        <select id="actCountry"></select>
+        <p class="hint">The country this idea connects to, so we can pair it with a book.</p>
+      </div>
+      <div class="field">
         <label for="place">Location <span class="opt">(optional)</span></label>
         <input id="place" maxlength="300" placeholder="Search for a restaurant, store, park…" role="combobox" aria-expanded="false" aria-controls="placeList">
         <ul class="list" id="placeList" role="listbox" hidden></ul>
@@ -124,6 +129,7 @@
   const $ = s => document.querySelector(s);
   const COUNTRIES = ["Afghanistan","Albania","Algeria","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bangladesh","Belarus","Belgium","Bolivia","Bosnia and Herz.","Botswana","Brazil","Bulgaria","Cambodia","Cameroon","Canada","Chile","China","Colombia","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Dem. Rep. Congo","Denmark","Dominican Rep.","Ecuador","Egypt","El Salvador","Estonia","Ethiopia","Finland","France","Georgia","Germany","Ghana","Greece","Guatemala","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kosovo","Latvia","Lebanon","Libya","Lithuania","Malaysia","Mexico","Moldova","Mongolia","Morocco","Mozambique","Myanmar","Nepal","Netherlands","New Zealand","Nicaragua","Nigeria","North Korea","Norway","Pakistan","Palestine","Panama","Paraguay","Peru","Philippines","Poland","Portugal","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Serbia","Singapore","Slovakia","Slovenia","Somalia","South Africa","South Korea","Spain","Sri Lanka","Sudan","Sweden","Switzerland","Syria","Taiwan","Tanzania","Thailand","Tunisia","Turkey","Uganda","Ukraine","United Kingdom","United States of America","Uruguay","Uzbekistan","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
   $("#countryList").innerHTML = COUNTRIES.map(c => `<option value="${c}">`).join("");
+  $("#actCountry").innerHTML = '<option value="">Pick a country</option>' + COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join("");
 
   /* Wikidata country names -> the spellings the site's world map uses */
   const COUNTRY_FIX = {
@@ -145,7 +151,7 @@
     $("#bookFields").hidden = !isBook;
     $("#activityFields").hidden = isBook;
     $("#title").required = $("#author").required = $("#country").required = isBook;
-    $("#activity").required = !isBook;
+    $("#activity").required = $("#actCountry").required = !isBook;
   }
   typeSel.addEventListener("change", setType);
   setType();
@@ -271,7 +277,7 @@
       type: typeSel.value,
       title: isBook ? $("#title").value.trim() : "",
       author: isBook ? $("#author").value.trim() : "",
-      country: isBook ? $("#country").value.trim() : "",
+      country: isBook ? $("#country").value.trim() : $("#actCountry").value,
       isbn: isBook && picked ? picked.isbn : "",
       activity: isBook ? "" : $("#activity").value.trim(),
       location: isBook ? "" : $("#place").value.trim(),
