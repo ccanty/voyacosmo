@@ -160,7 +160,7 @@
   main { padding-bottom: 120px; }
   #tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(14,16,41,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); z-index: 5; }
   #tabbar[hidden] { display: none; }
-  #tabbar button { flex: 1; max-width: 200px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; padding: 10px 4px; border-radius: 10px; cursor: pointer; }
+  #tabbar button { flex: 1; max-width: 200px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; padding: 10px 4px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
   #tabbar button[hidden] { display: none; }
   #tabbar button[aria-current="page"] { color: var(--star); background: rgba(240,178,92,.12); }
   #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -233,7 +233,7 @@
   </main>
   <nav id="tabbar" hidden aria-label="App">
     <button type="button" data-tab="passport" aria-current="page">Passport</button>
-    <button type="button" data-tab="pitch">Pitch</button>
+    <button type="button" data-tab="pitch">Submit Idea</button>
     <button type="button" data-tab="org" hidden>Pitches</button>
     <button type="button" data-tab="books" hidden>Books</button>
   </nav>
@@ -727,10 +727,9 @@
     const v = $("#pitchView");
     v.innerHTML = `
       <section class="page pitch">
-        <div class="top"><p class="label">Pitch an idea</p><p class="label">Voyacosmo</p></div>
+        <div class="top"><p class="label">Submit an idea</p><p class="label">Voyacosmo</p></div>
         <h1 class="h">What should we read or do next?</h1>
         <p class="lede">Pitch a book, a club activity, or both. You only need one, but pairing them, and sharing the spark behind the idea, makes a pitch much easier to choose.</p>
-        <div class="chips" id="p-chips" aria-hidden="true"><span data-k="book">Book</span><span data-k="activity">Activity</span><span data-k="spark">Spark</span><span data-k="country">Country</span></div>
         <p class="tip" id="p-tip">Start with a book, an activity, or both.</p>
         <form id="p-form" novalidate>
           <div class="grp">
@@ -774,7 +773,6 @@
     const $p = id => document.getElementById(id);
     const sync = () => {
       const has = { book: !!$p("p-title").value.trim(), activity: !!$p("p-activity").value.trim(), spark: !!$p("p-spark").value.trim(), country: !!$p("p-country").value.trim() };
-      document.querySelectorAll("#p-chips span").forEach(s => s.classList.toggle("on", has[s.dataset.k]));
       let tip = "Start with a book, an activity, or both.";
       if (has.book && has.activity) tip = has.spark ? (has.country ? "A complete pitch. Nice." : "Almost there. Add the country it connects to.") : "A pair! Add the spark behind it to finish.";
       else if (has.book) tip = "Great pick. Got an activity that would go with it?";
@@ -929,7 +927,7 @@
       }
       send.disabled = false; send.textContent = "Send pitch";
       if (j && j.ok) {
-        form.hidden = true; $p("p-done").hidden = false; $p("p-tip").hidden = true; $p("p-chips").hidden = true; PITCHES = null;
+        form.hidden = true; $p("p-done").hidden = false; $p("p-tip").hidden = true; PITCHES = null;
         if (navigator.vibrate) navigator.vibrate(25);
       } else err.textContent = ERRORS[(j && j.error) || "server"] || ERRORS.server;
     });
@@ -1003,7 +1001,7 @@
   }
   function editPitch(p) {
     const body = $("#dlg-body");
-    body.innerHTML = `<form id="e-form" novalidate><p class="label">${p.status === "confirmed" ? "Edit confirmed pick" : "Complete and confirm"}</p><h3 id="dlg-title">Pitch details</h3>
+    body.innerHTML = `<form id="e-form" novalidate><p class="label">${p.status === "confirmed" ? "Edit confirmed pick" : "Complete and confirm"}</p><h3 id="dlg-title" tabindex="-1" autofocus>Pitch details</h3>
       <p class="by">Add anything that's missing, then confirm it for a month.</p>
       <div class="pf"><label for="e-title">Book title</label><input id="e-title" maxlength="200" autocomplete="off"></div>
       <div class="pf"><label for="e-author">Author</label><input id="e-author" maxlength="200" autocomplete="off"></div>
@@ -1054,6 +1052,8 @@
     $e("e-form").addEventListener("submit", ev => { ev.preventDefault(); send(true); });
     sel.addEventListener("change", () => { replace = false; $e("e-go").textContent = "Confirm for month"; $e("e-err").textContent = ""; });
     dlg.showModal();
+    $e("dlg-title").focus({ preventScroll: true });   /* keep the keyboard closed until a field is tapped */
+    body.scrollTop = 0;
   }
   async function unconfirmPitch(p) {
     if (MEMBER_ID.startsWith("demo")) { p.status = "open"; p.month = ""; }
