@@ -201,5 +201,12 @@
       date: "2026-11-15",
       blurb: "On Valentine's Day 1900, three schoolgirls and a teacher vanish during a picnic at an Australian rock formation, leaving a community unsettled and a mystery that lingers.",
       colors: ["#193843", "#c2e0eb"]
+    },
+    {
+      title: "Test",
+      author: "Test",
+      country: "Canada",
+      anchor: [-75.69, 45.42],
+      colors: ["#193543", "#c2deeb"]
     }
   ];
