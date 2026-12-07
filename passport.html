@@ -427,6 +427,7 @@
 
   function render(member, justStamped) {
     MEMBER = member;
+    if (!MEMBER_ID.startsWith("demo")) { try { localStorage.setItem("vc_member_" + MEMBER_ID, JSON.stringify(member)); } catch (e) {} }
     const stamped = new Set((member.stamps || []).map(s => String(s).slice(0, 7)));
     const NOW = nowKey();
     const mine = BOOKS.filter(b => stamped.has(monthKey(b)));
@@ -882,7 +883,7 @@
   /* After any board change: redraw the board, and refresh the passport so confirmed picks show up there too */
   async function refreshAfterBoardChange() {
     renderOrg();
-    await mergeFeed();
+    await mergeFeed(true);
     render(MEMBER);
   }
   function renderOrg() {
@@ -1047,9 +1048,10 @@
   }
 
   /* Confirmed picks (from the Sheet) join the book list as upcoming books, unless books.js already has that month */
-  async function mergeFeed() {
+  async function mergeFeed(fresh) {
     let picks = [];
     if (MEMBER_ID.startsWith("demo")) picks = DEMO_PITCHES.filter(p => p.status === "confirmed");
+    else if (!fresh) picks = (window.VC_FEED && VC_FEED.picks) || [];   // feed.js already fetched and cached these
     else if (ENDPOINT) {
       try {
         const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
@@ -1079,7 +1081,13 @@
     showTab(location.hash === "#books" && member.role === "organizer" ? "books" : "passport");
   }
 
-  loadMember().then(startApp).catch(e => showMessage(e.message));
+  /* Show the last saved passport straight away, then refresh from the Sheet in the background (Apps Script can take a few seconds to wake). */
+  let cachedMember = null;
+  try { const id = new URLSearchParams(location.search).get("id") || ""; if (id && !id.startsWith("demo")) cachedMember = JSON.parse(localStorage.getItem("vc_member_" + id)); } catch (e) {}
+  if (cachedMember && cachedMember.ok !== false) {
+    MEMBER_ID = new URLSearchParams(location.search).get("id");
+    startApp(cachedMember).then(() => loadMember().then(m => { if (JSON.stringify(m) !== JSON.stringify(cachedMember)) { startApp(m); } }).catch(() => {}));
+  } else loadMember().then(startApp).catch(e => showMessage(e.message));
 </script>
 </body>
 </html>
