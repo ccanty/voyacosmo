@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Voyacosmo">
+<meta name="theme-color" content="#14173a">
 <title>Voyacosmo Book Club</title>
 <meta name="description" content="A book club that reads its way around the world.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +31,14 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
+  /* Member app tab bar: only shown in a browser that has opened a member's passport link */
+  body.has-tabbar { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  #tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(14,16,41,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); z-index: 50; }
+  #tabbar[hidden] { display: none; }
+  #tabbar a { flex: 1; max-width: 200px; display: flex; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .88rem; padding: 10px 4px; border-radius: 10px; white-space: nowrap; }
+  #tabbar a.tab-home { flex: 0 0 48px; }
+  #tabbar a[hidden] { display: none; }
+  #tabbar a[aria-current="page"] { color: var(--star); background: rgba(240,178,92,.12); }
   body { margin: 0; background: var(--night); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   :focus-visible { outline: 3px solid var(--star); outline-offset: 3px; border-radius: 4px; }
@@ -789,6 +800,29 @@
   renderNowReading(); renderStats(); renderSchedule();
   setInterval(renderNowReading, 3600000);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buildTrack, 250); });
+</script>
+<nav id="tabbar" hidden aria-label="App">
+  <a href="#top" class="tab-home" aria-current="page" aria-label="Voyacosmo home page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg></a>
+  <a data-tab="passport">Passport</a>
+  <a data-tab="pitch">Submit Idea</a>
+  <a data-tab="org" data-org hidden>Pitches</a>
+  <a data-tab="books" data-org hidden>Books</a>
+</nav>
+<script>
+  /* Same tab bar as the member app, for anyone who has opened their passport link in this browser or Home Screen app */
+  (function () {
+    let pid = "", member = null;
+    try { pid = localStorage.getItem("vc_pass") || ""; member = JSON.parse(localStorage.getItem("vc_member_" + pid) || "null"); } catch (e) {}
+    if (!pid) return;
+    const bar = document.getElementById("tabbar"), org = member && member.role === "organizer";
+    bar.querySelectorAll("a[data-tab]").forEach(a => {
+      a.href = "passport.html?id=" + encodeURIComponent(pid) + (a.dataset.tab === "passport" ? "" : "#" + a.dataset.tab);
+      if (a.hasAttribute("data-org")) a.hidden = !org;
+    });
+    bar.hidden = false;
+    document.body.classList.add("has-tabbar");
+    const np = document.getElementById("navPass"); if (np) np.remove();   /* the bar's Passport tab replaces the menu link */
+  })();
 </script>
 </body>
 </html>

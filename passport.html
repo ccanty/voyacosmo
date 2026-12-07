@@ -1263,7 +1263,9 @@
     document.querySelector('#tabbar [data-tab="books"]').hidden = member.role !== "organizer";
     buildPitch();
     render(member);
-    showTab(location.hash === "#books" && member.role === "organizer" ? "books" : "passport");
+    /* Open a tab from the link (#pitch, #org, #books), e.g. from the tab bar on the home page */
+    const want = location.hash.slice(1), orgOnly = want === "org" || want === "books";
+    showTab(TABS.includes(want) && (!orgOnly || member.role === "organizer") ? want : "passport");
   }
 
   /* Show the last saved passport straight away, then refresh from the Sheet in the background (Apps Script can take a few seconds to wake). */
