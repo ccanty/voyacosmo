@@ -151,6 +151,7 @@
       author: "Hermann Hesse",
       country: "India",
       isbn: "9780553208849",
+      date: "2025-11-15",
       anchor: [77.21, 28.61],
       blurb: "A wealthy young Brahmin renounces comfort to seek enlightenment along the banks of a river.",
       colors: ["#2e4a34", "#e8d9a0"]
@@ -160,6 +161,7 @@
       author: "Erik Larson",
       country: "United States of America",
       isbn: "9780375725609",
+      date: "2025-05-15",
       anchor: [-77.03, 38.90],
       blurb: "The architect of the 1893 World's Fair and the serial killer who stalked its fairgrounds, intertwined in Gilded Age Chicago.",
       colors: ["#1c1c1c", "#d4af6a"]
@@ -169,6 +171,7 @@
       author: "Werner Herzog",
       country: "Germany",
       isbn: "9780593490297",
+      date: "2025-09-15",
       anchor: [13.40, 52.52],
       blurb: "Werner Herzog's own hallucinatory memoir of a childhood in ruins and a life spent chasing the impossible shot.",
       colors: ["#2a2a2a", "#c9c9c9"]
@@ -178,6 +181,7 @@
       author: "Honoré de Balzac",
       country: "France",
       isbn: "9780140440171",
+      date: "2025-06-15",
       anchor: [2.35, 48.85],
       blurb: "A doting father sacrifices everything for his ungrateful daughters in Balzac's portrait of Restoration Paris.",
       colors: ["#4a2c1a", "#e0c9a0"]
