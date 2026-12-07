@@ -5,6 +5,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Voyacosmo">
@@ -215,7 +216,7 @@
 <div class="sky">
   <header class="site">
     <a class="logo" href="#top" aria-label="Voyacosmo Book Club home">
-      <img src="logo.png" alt="Voyacosmo Book Club">
+      <img src="logo.webp" alt="Voyacosmo Book Club">
     </a>
     <nav class="main" aria-label="Main">
       <ul>
@@ -277,8 +278,10 @@
 </dialog>
 
 <!-- Map libraries (free, loaded from a CDN). If they fail to load, the page still works without the map. -->
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/d3-selection@3.0.0/dist/d3-selection.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="config.js"></script>
 <script src="books.js"></script>
 <script src="feed.js"></script>
@@ -329,16 +332,17 @@
   };
   const countryColor = c => { const y = firstYear(c); return y == null ? "#a3a8d8" : yearColor(y); };
 
-  function coverUrl(b) {
+  /* Medium covers for the small cards; large only in the detail dialog. */
+  function coverUrl(b, size = "M") {
     if (b.cover) return b.cover;
-    if (b.coverId) return `https://covers.openlibrary.org/b/id/${b.coverId}-L.jpg?default=false`;
-    if (b.isbn) return `https://covers.openlibrary.org/b/isbn/${b.isbn}-L.jpg?default=false`;
+    if (b.coverId) return `https://covers.openlibrary.org/b/id/${b.coverId}-${size}.jpg?default=false`;
+    if (b.isbn) return `https://covers.openlibrary.org/b/isbn/${b.isbn}-${size}.jpg?default=false`;
     return "";
   }
   const olLink = b => b.isbn ? `https://openlibrary.org/isbn/${b.isbn}` : "";
 
   /* A cover: the real image if it loads, otherwise a designed placeholder. */
-  function fillCover(box, book) {
+  function fillCover(box, book, size = "M") {
     const fallback = () => {
       box.innerHTML = "";
       const f = document.createElement("span");
@@ -353,11 +357,12 @@
       f.append(orb, t, a);
       box.appendChild(f);
     };
-    const url = coverUrl(book);
+    const url = coverUrl(book, size);
     if (!url) return fallback();
     const img = new Image();
     img.alt = `Cover of ${book.title}`;
     img.decoding = "async";
+    if (size === "M") img.loading = "lazy";
     img.onerror = fallback;
     img.src = url;
     box.appendChild(img);
@@ -529,7 +534,7 @@
     body.innerHTML = "";
     const c = document.createElement("span");
     c.className = "cover-btn";
-    fillCover(c, book);
+    fillCover(c, book, "L");
     const t = document.createElement("div");
     t.innerHTML = "<h3 id='dlg-title'></h3><p class='by'></p><p class='from'></p><p class='blurb'></p><p class='spark'></p><p class='event'></p>";
     t.children[0].textContent = book.title;
@@ -806,7 +811,9 @@
   /* Show "My passport" only in a browser that has opened a member's passport link */
   try { const pid = localStorage.getItem("vc_pass"); if (pid) { const li = $("#navPass"); li.querySelector("a").href = "passport.html?id=" + encodeURIComponent(pid); li.hidden = false; } } catch (e) {}
 
-  buildTrack(); renderYearTabs(); renderTabs(); renderPanel(); renderMapNote(); loadMap();
+  buildTrack(); renderYearTabs(); renderTabs(); renderPanel(); renderMapNote();
+  /* Map libraries load with defer, so draw the map once they have run. */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadMap); else loadMap();
   renderNowReading(); renderStats(); renderSchedule();
   setInterval(renderNowReading, 3600000);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buildTrack, 250); });
