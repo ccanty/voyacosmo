@@ -124,6 +124,23 @@
   .book .by { color: var(--muted); margin: 0 0 8px; font-size: .98rem; }
   .book .blurb { margin: 0; font-size: .98rem; max-width: 44ch; }
 
+  /* Reading list placards, grouped by year */
+  .year-group { margin: 0 0 40px; }
+  .year-group h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; color: var(--star); margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .placards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .placard { display: grid; grid-template-columns: 78px 1fr; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .placard .cover-btn { width: 78px; }
+  .placard.upcoming { border-color: rgba(240,178,92,.55); }
+  .placard.now { border-color: var(--star); box-shadow: 0 0 0 1px var(--star); }
+  .placard .when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; color: var(--star); }
+  .placard .badge { background: var(--star); color: #1a1530; border-radius: 999px; padding: 2px 9px; letter-spacing: .05em; }
+  .placard .badge.soon { background: transparent; color: var(--star); border: 1px solid var(--star); }
+  .placard h4 { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; line-height: 1.2; margin: 0 0 2px; }
+  .placard .by { color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
+  .placard .spark { font-size: .92rem; margin: 0 0 8px; }
+  .placard .event { font-size: .85rem; color: var(--paper); margin: 0; }
+  .placard .event::before { content: "\2605\00a0"; color: var(--star); }
+
   footer { max-width: 1200px; margin: 0 auto; padding: 36px 28px 48px; color: var(--muted); font-size: .95rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   footer a:hover { color: var(--ink); }
 
@@ -167,6 +184,7 @@
     </a>
     <nav class="main" aria-label="Main">
       <ul>
+        <li><a href="#schedule">Reading list</a></li>
         <li><a href="#countries">Where we've been</a></li>
       </ul>
     </nav>
@@ -186,6 +204,12 @@
         <button type="button" id="toggle" aria-pressed="false">Pause</button>
       </div>
     </div>
+
+    <section class="block" id="schedule">
+      <h2>Reading list</h2>
+      <p class="sub">Every month, a new country. See what's coming up and the spark behind each pick.</p>
+      <div id="scheduleList"></div>
+    </section>
 
     <section class="block" id="countries">
       <h2>Where we've been</h2>
@@ -230,6 +254,8 @@
               picker on the map (a book with no date only shows under "All years")
               and the "This month's pick" hero card, which auto-picks whichever
               book's date falls in the current month.
+     event:   optional. What the club is doing for that book, e.g. "Dinner at a Japanese restaurant".
+     spark:   optional. One line on why we picked it / the inspiration behind it.
      --------------------------------------------------------------- */
   const BOOKS_RAW = [
     {
@@ -602,11 +628,14 @@
     c.className = "cover-btn";
     fillCover(c, book);
     const t = document.createElement("div");
-    t.innerHTML = "<h3 id='dlg-title'></h3><p class='by'></p><p class='from'></p><p class='blurb'></p>";
+    t.innerHTML = "<h3 id='dlg-title'></h3><p class='by'></p><p class='from'></p><p class='blurb'></p><p class='spark'></p><p class='event'></p>";
     t.children[0].textContent = book.title;
     t.children[1].textContent = book.author;
     t.children[2].textContent = "From " + book.country;
     t.children[3].textContent = book.blurb;
+    const sp = t.children[4], ev = t.children[5];
+    if (book.spark) sp.textContent = "Why we picked it: " + book.spark; else sp.remove();
+    if (book.event) ev.textContent = "Event: " + book.event; else ev.remove();
     if (olLink(book)) {
       const a = Object.assign(document.createElement("a"), { href: olLink(book), textContent: "View on Open Library", rel: "noopener" });
       a.target = "_blank";
@@ -618,6 +647,53 @@
     dlg.showModal();
   }
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+
+  /* Reading list: placards grouped by year, with month, spark and event */
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function renderSchedule() {
+    const root = $("#scheduleList");
+    if (!root) return;
+    root.innerHTML = "";
+    const now = new Date();
+    const nowKey = now.getFullYear() * 12 + now.getMonth();
+    const dated = BOOKS.filter(b => b.date);
+    const years = [...new Set(dated.map(b => new Date(b.date).getFullYear()))].sort((a, b) => b - a);
+    years.forEach(y => {
+      const group = document.createElement("div");
+      group.className = "year-group";
+      const h = document.createElement("h3");
+      h.textContent = y;
+      const grid = document.createElement("div");
+      grid.className = "placards";
+      dated.filter(b => new Date(b.date).getFullYear() === y).forEach(b => {
+        const d = new Date(b.date);
+        const diff = d.getFullYear() * 12 + d.getMonth() - nowKey;
+        const card = document.createElement("article");
+        card.className = "placard" + (diff === 0 ? " now" : diff > 0 ? " upcoming" : "");
+        card.appendChild(coverButton(b));
+        const txt = document.createElement("div");
+        const when = document.createElement("p");
+        when.className = "when";
+        when.append(`${MONTHS[d.getMonth()]} \u00b7 ${b.country}`);
+        if (diff === 0 || diff > 0) {
+          const badge = document.createElement("span");
+          badge.className = "badge" + (diff > 0 ? " soon" : "");
+          badge.textContent = diff === 0 ? "This month" : "Coming up";
+          when.appendChild(badge);
+        }
+        const t = document.createElement("h4"); t.textContent = b.title;
+        const a = document.createElement("p"); a.className = "by"; a.textContent = b.author;
+        txt.append(when, t, a);
+        if (b.spark) { const p = document.createElement("p"); p.className = "spark"; p.textContent = b.spark; txt.appendChild(p); }
+        if (b.event) { const p = document.createElement("p"); p.className = "event"; p.textContent = b.event; txt.appendChild(p); }
+        card.appendChild(txt);
+        grid.appendChild(card);
+      });
+      group.append(h, grid);
+      root.appendChild(group);
+    });
+  }
 
   /* Country tabs + panel */
   let selected = COUNTRIES[0];
@@ -802,7 +878,7 @@
   else setupCarousel();
 
   buildTrack(); renderYearTabs(); renderTabs(); renderPanel(); loadMap();
-  renderNowReading(); renderStats();
+  renderNowReading(); renderStats(); renderSchedule();
   setInterval(renderNowReading, 3600000);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buildTrack, 250); });
 </script>
