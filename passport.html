@@ -113,6 +113,36 @@
     100% { transform: scale(1) rotate(var(--r, 0deg)); }
   }
   @keyframes thud { 25% { transform: translateY(3px); } 55% { transform: translateY(-1px); } 100% { transform: none; } }
+
+  /* ---------- Streak badge (ID page) ---------- */
+  .ident .top .streak { display: inline-flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 1.05rem; color: #a4502b; letter-spacing: 0; text-transform: none; }
+  .ident .top .streak svg { width: 18px; height: 22px; display: block; }
+  .ident .top .streak.cold { color: var(--label); }
+  .ident .top .streak.cold svg path { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .ident .top .streak small { font-family: var(--sans); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--label); }
+
+  /* ---------- Visa booklet: one year per page, page-turn between them ---------- */
+  .booklet { position: relative; perspective: 1800px; touch-action: pan-y; }
+  .booklet .page.visas { margin-bottom: 0; }
+  .booklet .turning { position: absolute; top: 0; left: 0; right: 0; z-index: 3; transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+  .booklet .turning::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(40,25,5,0), rgba(40,25,5,.35)); opacity: 0; animation: shade .6s ease-in forwards; }
+  .booklet .turning.fwd { animation: turnFwd .6s cubic-bezier(.45,.05,.35,1) forwards; }
+  .booklet .turning.back { animation: turnBack .6s cubic-bezier(.45,.05,.35,1) forwards; }
+  .booklet .turning.back::after { animation-direction: reverse; }
+  @keyframes turnFwd { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+  @keyframes turnBack { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
+  @keyframes shade { to { opacity: 1; } }
+  .visas.quiet .cell svg.stamp:not(.press) { animation: none !important; }
+  .visas .yrnav { display: flex; align-items: center; gap: 4px; }
+  .visas .yrnav button { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--pen); font-size: 1.2rem; line-height: 1; }
+  .visas .yrnav button:disabled { opacity: .25; cursor: default; }
+  .visas .yrnav button:not(:disabled):active { background: rgba(42,37,64,.1); }
+  .visas .yrnav button:focus-visible { outline: 3px solid #27358f; }
+  .visas .folio { text-align: center; margin: 14px 0 0; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--label); }
+  .visas .folio .dots { display: inline-flex; gap: 6px; vertical-align: middle; margin-left: 8px; }
+  .visas .folio .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); }
+  .visas .folio .dots i.on { background: var(--pen); }
+  .booklet + .swipehint { text-align: center; color: var(--muted); font-size: .82rem; margin: 10px 0 0; }
   /* ---------- App shell: tab bar, pitch form, organizer pitches ---------- */
   main { padding-bottom: 120px; }
   #tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(14,16,41,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); z-index: 5; }
@@ -434,6 +464,30 @@
     f.append(l, b); return f;
   };
 
+  /* Streak: consecutive club books stamped, counting back from the latest book that has started.
+     It counts books, not calendar months, so a book read over several months never breaks it,
+     and it only goes up once per new book. If this month's book isn't stamped yet, the streak
+     is kept alive (from the book before) until it's stamped or the next book starts. */
+  let VISA_Y = "";
+  function streakCount(stamped, NOW) {
+    const past = BOOKS.filter(b => monthKey(b) <= NOW);
+    let j = past.length - 1;
+    if (j >= 0 && !stamped.has(monthKey(past[j]))) j--;   /* grace for the current book */
+    let n = 0;
+    for (; j >= 0 && stamped.has(monthKey(past[j])); j--) n++;
+    return n;
+  }
+  function streakBadge(n) {
+    const w = document.createElement("span"); w.className = "streak" + (n ? "" : " cold");
+    w.setAttribute("aria-label", n ? `${n} book streak` : "No streak yet");
+    w.title = n ? `${n} book${n === 1 ? "" : "s"} in a row` : "Stamp this month's book to start a streak";
+    w.innerHTML = "<svg viewBox='0 0 20 24' aria-hidden='true'><path fill='#c4602d' d='M10 1c.6 3.6-1.4 5.7-3.3 7.8C4.9 10.8 3 12.9 3 16a7 7 0 0 0 14 0c0-3.2-1.6-5.4-3-7 .1 1.9-.5 3.3-1.8 4 .4-4.7-1.3-9-2.2-12z'/><path fill='#f0b25c' d='M10 23a3.6 3.6 0 0 1-3.6-3.6c0-2.2 1.9-3.5 2.7-5.6 1.7 1.3 4.5 3.2 4.5 5.6A3.6 3.6 0 0 1 10 23z'/></svg>";
+    const b = document.createElement("b"); b.textContent = n; b.style.fontWeight = "400";
+    const sm = document.createElement("small"); sm.textContent = n === 1 ? "book" : "books";
+    w.append(b, sm);
+    return w;
+  }
+
   function render(member, justStamped) {
     MEMBER = member;
     if (!MEMBER_ID.startsWith("demo")) { try { localStorage.setItem("vc_member_" + MEMBER_ID, JSON.stringify(member)); } catch (e) {} }
@@ -448,7 +502,8 @@
     const hint = homeScreenHint(); if (hint) app.append(hint);
 
     const ident = document.createElement("section"); ident.className = "page ident";
-    ident.innerHTML = "<div class='top'><p class='label'>Voyacosmo Book Club</p><p class='label'>Passport</p></div><p class='label'>Name</p><h1></h1><div class='fields'></div>";
+    ident.innerHTML = "<div class='top'><p class='label'>Voyacosmo Book Club</p></div><p class='label'>Name</p><h1></h1><div class='fields'></div>";
+    ident.querySelector(".top").append(streakBadge(streakCount(stamped, NOW)));
     ident.querySelector("h1").textContent = member.name || "Explorer";
     ident.querySelector(".fields").append(
       field("Stamps", mine.length),
@@ -485,20 +540,34 @@
       app.append(cu);
     }
 
+    /* Visas: a booklet with one year per page. Newest year first; turn the page for older years. */
     const years = [...new Set(BOOKS.map(b => b.date.slice(0, 4)))].sort().reverse();
-    let i = 0, newCell = null;
-    years.forEach(y => {
-      const sec = document.createElement("section"); sec.className = "page visas";
-      sec.innerHTML = "<div class='top'><p class='label'>Visas</p><span class='yr'></span></div>";
+    const idxOf = {}; let k = 0; BOOKS.forEach(b => { idxOf[monthKey(b)] = k++; });
+    if (justStamped) VISA_Y = justStamped.slice(0, 4);
+    if (!years.includes(VISA_Y)) {
+      /* open on the latest year that has a book underway, not a year that's all "coming soon" */
+      const cur = [...BOOKS].reverse().find(b => monthKey(b) <= NOW);
+      VISA_Y = cur ? cur.date.slice(0, 4) : years[years.length - 1];
+    }
+    let newCell = null;
+    const buildYear = (y, quiet) => {
+      const sec = document.createElement("section"); sec.className = "page visas" + (quiet ? " quiet" : "");
+      const at = years.indexOf(y);
+      sec.innerHTML = "<div class='top'><p class='label'>Visas</p><div class='yrnav'><button type='button' class='prev' aria-label='Newer year'>‹</button><span class='yr'></span><button type='button' class='next' aria-label='Older year'>›</button></div></div>";
       sec.querySelector(".yr").textContent = y;
+      const pv = sec.querySelector(".prev"), nx = sec.querySelector(".next");
+      pv.disabled = at <= 0; nx.disabled = at >= years.length - 1;
+      pv.addEventListener("click", () => turnTo(at - 1));
+      nx.addEventListener("click", () => turnTo(at + 1));
       const grid = document.createElement("div"); grid.className = "grid";
       BOOKS.filter(b => b.date.startsWith(y)).forEach(b => {
+        const i = idxOf[monthKey(b)];
         const on = stamped.has(monthKey(b));
         const cell = document.createElement("div"); cell.className = "cell" + (on ? "" : " open");
         const btn = document.createElement("button"); btn.type = "button";
         if (on) {
           const sv = stampSVG(b, i);
-          if (justStamped === monthKey(b)) { sv.classList.add("press"); cell.classList.add("thud"); newCell = cell; }
+          if (!quiet && justStamped === monthKey(b)) { sv.classList.add("press"); cell.classList.add("thud"); newCell = cell; }
           btn.append(sv);
           btn.setAttribute("aria-label", `${b.title}, ${b.country}. Show details`);
           btn.addEventListener("click", () => openBook(b));
@@ -508,11 +577,63 @@
           if (future) { btn.disabled = true; btn.style.cursor = "default"; }
           else { btn.setAttribute("aria-label", `Stamp ${b.title}, ${b.country}`); btn.addEventListener("click", () => askCode(b)); }
         }
-        i++;
         cell.append(btn); grid.append(cell);
       });
-      sec.append(grid); app.append(sec);
-    });
+      sec.append(grid);
+      if (years.length > 1) {
+        const f = document.createElement("p"); f.className = "folio";
+        f.textContent = `Page ${at + 1} of ${years.length}`;
+        const d = document.createElement("span"); d.className = "dots";
+        years.forEach((_, j) => { const i = document.createElement("i"); if (j === at) i.className = "on"; d.append(i); });
+        f.append(d); sec.append(f);
+      }
+      return sec;
+    };
+    const book = document.createElement("div"); book.className = "booklet";
+    book.setAttribute("aria-label", "Visa pages"); book.setAttribute("aria-roledescription", "booklet");
+    book.append(buildYear(VISA_Y, false));
+    app.append(book);
+    let busy = false;
+    function turnTo(at) {
+      if (busy || at < 0 || at >= years.length) return;
+      const from = years.indexOf(VISA_Y); if (at === from) return;
+      const fwd = at > from;            /* forward = older year, page lifts off to the left */
+      const oldPage = book.querySelector(".page.visas");
+      const newPage = buildYear(years[at], true);
+      VISA_Y = years[at];
+      const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) { oldPage.replaceWith(newPage); return; }
+      busy = true;
+      if (fwd) {
+        /* old page sits on top and turns away, revealing the new one underneath */
+        oldPage.classList.add("turning", "fwd", "quiet");
+        book.prepend(newPage);
+        oldPage.addEventListener("animationend", e => { if (e.target !== oldPage) return; oldPage.remove(); busy = false; }, { once: false });
+      } else {
+        /* new page swings back in from the left, over the old one */
+        oldPage.classList.add("quiet");
+        newPage.classList.add("turning", "back");
+        oldPage.style.visibility = "visible";
+        book.append(newPage);
+        newPage.addEventListener("animationend", e => {
+          if (e.target !== newPage) return;
+          newPage.classList.remove("turning", "back"); oldPage.remove(); busy = false;
+        });
+      }
+      setTimeout(() => { busy = false; }, 900);  /* safety net */
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+    /* swipe left = older year, swipe right = newer year */
+    let sx = 0, sy = 0, tracking = false;
+    book.addEventListener("touchstart", e => { if (e.touches.length !== 1) return; tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    book.addEventListener("touchend", e => {
+      if (!tracking) return; tracking = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      const at = years.indexOf(VISA_Y);
+      turnTo(dx < 0 ? at + 1 : at - 1);
+    }, { passive: true });
+    if (years.length > 1) { const h = document.createElement("p"); h.className = "swipehint"; h.textContent = "Swipe or use the arrows to turn the page"; app.append(h); }
     const note = document.createElement("p"); note.className = "note";
     note.textContent = "Save this page to your Home Screen to keep your passport handy. Tap a dashed page to stamp a month you missed. ";
     const out = document.createElement("a"); out.href = "index.html"; out.textContent = "Not you? Remove this passport from this browser.";
