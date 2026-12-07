@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Passport">
+<meta name="theme-color" content="#14173a">
+<title>Voyacosmo Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #14173a; --panel: #1d2150;
+    --ink: #ece8f6; --muted: #a3a8d8; --star: #f0b25c; --paper: #ded6c6;
+    --page: #ebe4d2; --page-edge: #d9d0b9; --pen: #2a2540; --label: #7d7463; --rule: rgba(42,37,64,.22);
+    --serif: "Young Serif", Georgia, "Times New Roman", serif;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  a { color: inherit; }
+  .sky {
+    min-height: 100vh;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff9 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 14%, #fff8 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 64% 68%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 80%, #fff8 50%, transparent 51%),
+      radial-gradient(2px 2px at 90% 55%, #f0b25caa 50%, transparent 51%),
+      radial-gradient(ellipse 80% 60% at 75% 0%, #2b2f7a 0%, transparent 70%),
+      var(--night);
+    background-size: 520px 420px, 610px 480px, 430px 390px, 560px 450px, 700px 520px, auto, auto;
+  }
+  header.site { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 860px; margin: 0 auto; padding: 18px 20px 6px; }
+  .logo { --s: 64px; display: inline-block; position: relative; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 2px rgba(222,214,198,.5); flex: none; }
+  .logo img { position: absolute; width: calc(var(--s) * 1.2065); max-width: none; left: calc(var(--s) * -0.1027); top: calc(var(--s) * -0.0992); }
+  header.site a.home { color: var(--muted); text-decoration: none; font-size: .95rem; }
+  header.site a.home:hover { color: var(--ink); }
+
+  main { max-width: 860px; margin: 0 auto; padding: 12px 14px 64px; }
+
+  /* A passport page: cream paper, faint security-print lines, bound edge */
+  .page {
+    position: relative; color: var(--pen); border-radius: 6px 14px 14px 6px; margin: 0 0 22px; padding: 22px 18px 26px 26px;
+    background:
+      repeating-linear-gradient(115deg, rgba(60,110,120,.055) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(65deg, rgba(150,90,60,.04) 0 1px, transparent 1px 9px),
+      radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.55), transparent 60%),
+      var(--page);
+    box-shadow: inset 10px 0 14px -8px rgba(60,40,10,.28), inset 0 0 0 1px var(--page-edge), 0 14px 34px rgba(0,0,0,.45);
+  }
+  .page .label { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: var(--label); margin: 0; }
+  .ident .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 14px; }
+  .ident h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.9rem, 7vw, 2.9rem); line-height: 1.05; margin: 2px 0 16px; overflow-wrap: anywhere; }
+  .fields { display: flex; flex-wrap: wrap; gap: 14px 34px; }
+  .field b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.1; margin-top: 2px; }
+  .field b.sm { font-size: 1.05rem; padding-top: 6px; }
+
+  .visas .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 8px; }
+  .visas .yr { font-family: var(--serif); font-size: 1.15rem; letter-spacing: .06em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 2px; }
+  .cell { display: flex; align-items: center; justify-content: center; min-height: 168px; padding: 6px; }
+  .cell button { all: unset; cursor: pointer; display: block; width: 100%; max-width: 190px; border-radius: 12px; }
+  .cell button:focus-visible { outline: 3px solid #27358f; outline-offset: 2px; }
+  .cell svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .cell.open svg { opacity: .8; }
+  .note { color: var(--muted); font-size: .9rem; margin: 26px 0 0; text-align: center; }
+
+  .msg { text-align: center; padding: 60px 10px; color: var(--muted); }
+  .msg h1 { color: var(--ink); font-family: var(--serif); font-weight: 400; font-size: 1.7rem; }
+
+  dialog { border: 0; border-radius: 12px; background: var(--page); color: var(--pen); padding: 0; max-width: min(420px, 92vw); width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  dialog::backdrop { background: rgba(8,9,24,.75); }
+  .dlg { padding: 24px; }
+  .dlg h3 { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.15; margin: 4px 0 2px; }
+  .dlg .by { color: var(--label); margin: 0 0 10px; }
+  .dlg p { margin: 0 0 12px; }
+  .dlg .label { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: var(--label); }
+  .dlg button { background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 18px; font: inherit; cursor: pointer; color: var(--pen); }
+
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .cta p { margin: 0; font-size: .95rem; }
+  .cta .label { display: block; margin-bottom: 2px; }
+  .btn { background: #27358f; color: #fff; border: 0; border-radius: 999px; padding: 11px 22px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #1f2c78; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .cell.open button:not(:disabled):hover svg { opacity: 1; }
+  .dlg form { margin: 0; }
+  .dlg input { width: 100%; font: inherit; font-size: 1.1rem; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: #fffdf6; color: var(--pen); margin: 6px 0 10px; }
+  .dlg .err { color: #a42f2b; min-height: 1.3em; margin: 0 0 8px; font-size: .92rem; }
+  .dlg .row { display: flex; gap: 10px; justify-content: flex-end; }
+  .dlg .row .btn { background: #27358f; color: #fff; border: 0; }
+  #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: #fffdf6; color: var(--pen); padding: 12px 20px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; max-width: 90vw; text-align: center; z-index: 10; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cell svg.stamp { animation: land .55s ease-out both; animation-delay: var(--d, 0s); }
+    main.still .cell svg.stamp:not(.press) { animation: none; }
+    .cell svg.stamp.press { animation: press .95s cubic-bezier(.2,.8,.3,1) both; animation-delay: 0s; }
+    .cell.thud { animation: thud .4s .42s ease-out; }
+  }
+  @keyframes land { from { opacity: 0; transform: scale(1.3) rotate(var(--r, 0deg)); } to { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }
+  @keyframes press {
+    0%   { opacity: 0; transform: translateY(-34px) scale(2.4) rotate(calc(var(--r, 0deg) - 14deg)); filter: blur(3px); }
+    42%  { opacity: 1; transform: translateY(0) scale(.9) rotate(var(--r, 0deg)); filter: blur(0); }
+    60%  { transform: scale(1.06) rotate(var(--r, 0deg)); }
+    80%  { transform: scale(.99) rotate(var(--r, 0deg)); }
+    100% { transform: scale(1) rotate(var(--r, 0deg)); }
+  }
+  @keyframes thud { 25% { transform: translateY(3px); } 55% { transform: translateY(-1px); } 100% { transform: none; } }
+</style>
+</head>
+<body>
+<div class="sky">
+  <header class="site">
+    <a class="logo" href="index.html" aria-label="Voyacosmo Book Club home"><img src="logo.png" alt="Voyacosmo Book Club"></a>
+    <a class="home" href="index.html">Back to the club</a>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg" id="dlg-body"></div></dialog>
+
+<script src="books.js"></script>
+<script>
+  /* Paste the Apps Script web app URL here once the Passports sheet is set up (see setup steps). */
+  const ENDPOINT = "";
+
+  /* Sample passport for trying the design: open passport.html?id=demo (sample stamps only). */
+  /* In the demo every book is stamped except the latest, so you can try stamping it (code word: demo). */
+  const DEMO_WORD = "demo";
+
+  const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  const FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const INKS = ["#27358f", "#5b2a8c", "#a42f2b", "#1d6b50", "#2b2a33"];   /* classic passport inks */
+  const NS = "http://www.w3.org/2000/svg", XL = "http://www.w3.org/1999/xlink";
+  const SANS = "Instrument Sans, system-ui, sans-serif", SERIF = "Young Serif, Georgia, serif";
+  const $ = s => document.querySelector(s);
+  const monthKey = b => b.date ? b.date.slice(0, 7) : "";
+  const BOOKS = BOOKS_RAW.filter(b => b.date).sort((a, b) => a.date.localeCompare(b.date));
+  const DEMO = { name: "Demo Explorer", stamps: BOOKS.slice(0, -1).map(monthKey) };
+  const nowKey = () => { const n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0"); };
+  let MEMBER = null, MEMBER_ID = "";
+  const ERRORS = {
+    code: "That code word doesn't match. Check with the organizer.",
+    locked: "Too many tries. Please wait ten minutes and try again.",
+    future: "That month hasn't started yet.",
+    notfound: "We couldn't find your passport. Check your link.",
+    month: "Something went wrong with that month.",
+    server: "Something went wrong. Please try again."
+  };
+  function toast(t) { const e = $("#toast"); e.textContent = t; e.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => e.className = "", 3800); }
+
+  const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const shortCountry = c => c === "United States of America" ? "United States" : c;
+  const trunc = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
+
+  function el(name, attrs, text) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function wrap(text, max, maxLines) {
+    const lines = [""];
+    text.split(" ").forEach(w => {
+      const last = lines[lines.length - 1];
+      if (last && (last + " " + w).length > max) lines.push(w); else lines[lines.length - 1] = last ? last + " " + w : w;
+    });
+    if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); keep[maxLines - 1] = trunc(lines.slice(maxLines - 1).join(" "), max); return keep; }
+    return lines.map(l => trunc(l, max));
+  }
+  function txt(g, x, y, s, o) {
+    g.append(el("text", { x, y, "text-anchor": "middle", "font-family": o.serif ? SERIF : SANS, "font-size": o.size, "font-weight": o.serif ? 400 : 600, "letter-spacing": o.sp || 0, fill: o.fill }, s));
+  }
+  function onPath(g, id, s, o) {
+    const t = el("text", { "font-family": SANS, "font-size": o.size, "font-weight": 600, "letter-spacing": o.sp, fill: o.fill, "text-anchor": "middle" });
+    const tp = el("textPath", { href: "#" + id, startOffset: "50%" }, s);
+    tp.setAttributeNS(XL, "xlink:href", "#" + id);
+    t.append(tp); g.append(t);
+  }
+  /* Country (big) and the book title (small) stacked and centred on (cx, cy). */
+  function centerBlock(g, cx, cy, availW, book, ink, maxSize) {
+    const cl = wrap(shortCountry(book.country).toUpperCase(), 13, 2);
+    const longest = Math.max(...cl.map(l => l.length));
+    const fs = Math.min(maxSize, availW / (longest * 0.66));
+    const tl = wrap(book.title.toUpperCase(), Math.max(14, Math.round(availW / 6.4)), 2);
+    const tfs = Math.min(8.6, availW / 15);
+    const total = cl.length * fs * 1.08 + 7 + tl.length * tfs * 1.25;
+    let y = cy - total / 2 + fs * 0.85;
+    cl.forEach(l => { txt(g, cx, y, l, { size: fs, fill: ink, serif: true }); y += fs * 1.08; });
+    y += 1;
+    g.append(el("line", { x1: cx - availW * .22, x2: cx + availW * .22, y1: y - fs * 0.3, y2: y - fs * 0.3, stroke: ink, "stroke-width": 1 }));
+    y += tfs * 0.9 + 3;
+    tl.forEach(l => { txt(g, cx, y, l, { size: tfs, fill: ink, sp: .6 }); y += tfs * 1.25; });
+  }
+
+  function stampSVG(book, i) {
+    const d = new Date(book.date), mon = `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    const kind = hash(book.country + "k") % 4, ink = INKS[hash(book.country + "i") % INKS.length];
+    const vb = kind === 1 ? [240, 150] : kind === 2 ? [240, 170] : [200, 200];
+    const svg = el("svg", { viewBox: `0 0 ${vb[0]} ${vb[1]}`, role: "img", "aria-label": `${book.country}, ${mon}` });
+    svg.classList.add("stamp");
+    const rot = (hash(book.title) % 23) - 11;
+    svg.style.setProperty("--r", rot + "deg"); svg.style.transform = `rotate(${rot}deg)`;
+    svg.style.setProperty("--d", (i % 6) * 0.06 + "s");
+
+    /* ink texture: edges wobble, pressure varies, tiny gaps where the ink didn't take */
+    const defs = el("defs", {}), f = el("filter", { id: `f${i}`, x: "-6%", y: "-6%", width: "112%", height: "112%" });
+    f.append(
+      el("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: "2", seed: String(i + 5), result: "fine" }),
+      el("feTurbulence", { type: "fractalNoise", baseFrequency: "0.035", numOctaves: "2", seed: String(i + 11), result: "big" }),
+      el("feDisplacementMap", { in: "SourceGraphic", in2: "fine", scale: "2.4", result: "rough" }),
+      el("feColorMatrix", { in: "fine", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.3", result: "gaps" }),
+      el("feColorMatrix", { in: "big", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.9 0 0 0 0.05", result: "press" }),
+      el("feComposite", { in: "rough", in2: "gaps", operator: "in", result: "a" }),
+      el("feComposite", { in: "a", in2: "press", operator: "in" })
+    );
+    defs.append(f);
+    const g = el("g", { filter: `url(#f${i})` });
+    const ring = (shape, w) => { shape.setAttribute("fill", "none"); shape.setAttribute("stroke", ink); shape.setAttribute("stroke-width", w); g.append(shape); };
+
+    if (kind === 0) {            /* round, club name round the top, month round the bottom */
+      ring(el("circle", { cx: 100, cy: 100, r: 92 }), 4);
+      ring(el("circle", { cx: 100, cy: 100, r: 85 }), 1.4);
+      ring(el("circle", { cx: 100, cy: 100, r: 57 }), 1.4);
+      defs.append(el("path", { id: `t${i}`, d: "M 34 100 A 66 66 0 0 1 166 100" }), el("path", { id: `b${i}`, d: "M 26 100 A 74 74 0 0 0 174 100" }));
+      onPath(g, `t${i}`, "VOYACOSMO · BOOK CLUB", { size: 10.5, sp: 1.4, fill: ink });
+      onPath(g, `b${i}`, mon, { size: 14, sp: 3, fill: ink });
+      centerBlock(g, 100, 100, 92, book, ink, 21);
+    } else if (kind === 1) {     /* rectangular, with a boxed date */
+      ring(el("rect", { x: 4, y: 4, width: 232, height: 142, rx: 10 }), 3.6);
+      ring(el("rect", { x: 11, y: 11, width: 218, height: 128, rx: 6 }), 1.2);
+      txt(g, 120, 30, "VOYACOSMO · BOOK CLUB", { size: 10, sp: 2.2, fill: ink });
+      g.append(el("line", { x1: 24, x2: 216, y1: 37, y2: 37, stroke: ink, "stroke-width": 1 }));
+      centerBlock(g, 120, 62, 190, book, ink, 28);
+      ring(el("rect", { x: 72, y: 108, width: 96, height: 24, rx: 3 }), 1.6);
+      txt(g, 120, 125.5, mon, { size: 14, sp: 2.4, fill: ink });
+    } else if (kind === 2) {     /* oval */
+      ring(el("ellipse", { cx: 120, cy: 85, rx: 114, ry: 79 }), 3.6);
+      ring(el("ellipse", { cx: 120, cy: 85, rx: 107, ry: 72 }), 1.2);
+      defs.append(el("path", { id: `t${i}`, d: "M 30 85 A 90 58 0 0 1 210 85" }), el("path", { id: `b${i}`, d: "M 22 85 A 98 66 0 0 0 218 85" }));
+      onPath(g, `t${i}`, "VOYACOSMO · BOOK CLUB", { size: 9.5, sp: 1.6, fill: ink });
+      onPath(g, `b${i}`, mon, { size: 13, sp: 3, fill: ink });
+      centerBlock(g, 120, 85, 128, book, ink, 24);
+    } else {                     /* octagon, ARRIVED */
+      const pts = r => Array.from({ length: 8 }, (_, k) => { const a = (22.5 + 45 * k) * Math.PI / 180; return (100 + r * Math.cos(a)).toFixed(1) + "," + (100 + r * Math.sin(a)).toFixed(1); }).join(" ");
+      ring(el("polygon", { points: pts(95), "stroke-linejoin": "round" }), 4);
+      ring(el("polygon", { points: pts(87), "stroke-linejoin": "round" }), 1.3);
+      txt(g, 100, 42, "ARRIVED", { size: 12, sp: 5, fill: ink });
+      g.append(el("line", { x1: 46, x2: 154, y1: 50, y2: 50, stroke: ink, "stroke-width": 1 }), el("line", { x1: 46, x2: 154, y1: 150, y2: 150, stroke: ink, "stroke-width": 1 }));
+      centerBlock(g, 100, 100, 112, book, ink, 22);
+      txt(g, 100, 170, mon, { size: 14, sp: 3, fill: ink });
+    }
+    svg.append(defs, g);
+    return svg;
+  }
+
+  /* An unstamped month: a dashed pencil outline, waiting for its stamp. */
+  function openSVG(book, upcoming) {
+    const d = new Date(book.date);
+    const svg = el("svg", { viewBox: "0 0 200 200", role: "img", "aria-label": `${upcoming ? "Coming up" : "Open page"}: ${book.country}` });
+    const c = "#8c8573";
+    svg.append(
+      el("circle", { cx: 100, cy: 100, r: 78, fill: "none", stroke: c, "stroke-width": 2, "stroke-dasharray": "3 7", "stroke-linecap": "round" }),
+      el("text", { x: 100, y: 98, "text-anchor": "middle", "font-family": SANS, "font-size": 15, "font-weight": 600, fill: c, "letter-spacing": 2 }, `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`),
+      el("text", { x: 100, y: 118, "text-anchor": "middle", "font-family": SANS, "font-size": 11, fill: c, "letter-spacing": 1.5 }, upcoming ? "COMING UP" : "OPEN PAGE")
+    );
+    return svg;
+  }
+
+  const dlg = $("#dlg");
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  function openBook(b) {
+    const d = new Date(b.date), body = $("#dlg-body");
+    body.innerHTML = "<p class='label'></p><h3 id='dlg-title'></h3><p class='by'></p><p class='blurb'></p>";
+    body.children[0].textContent = `${FULL[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${b.country}`;
+    body.children[1].textContent = b.title;
+    body.children[2].textContent = b.author;
+    body.children[3].textContent = b.blurb || "";
+    const x = Object.assign(document.createElement("button"), { type: "button", textContent: "Close" });
+    x.addEventListener("click", () => dlg.close());
+    body.append(x);
+    dlg.showModal();
+  }
+
+  async function doStamp(book, code) {
+    const month = monthKey(book);
+    if (MEMBER_ID === "demo") {
+      if (code.trim().toLowerCase() !== DEMO_WORD) return { ok: false, error: "code" };
+      return { ok: true, stamps: [...new Set([...MEMBER.stamps, month])] };
+    }
+    try {
+      const r = await fetch(ENDPOINT + "?" + new URLSearchParams({ action: "stamp", id: MEMBER_ID, month, code }));
+      return await r.json();
+    } catch (e) { return { ok: false, error: "server" }; }
+  }
+  function askCode(book) {
+    const d = new Date(book.date), body = $("#dlg-body");
+    body.innerHTML = "<form><p class='label'></p><h3 id='dlg-title'></h3><p class='by'></p><label class='label' for='code'>Code word</label><input id='code' autocomplete='off' autocapitalize='none' spellcheck='false'><p class='err' role='alert'></p><div class='row'><button type='button' class='cancel'>Cancel</button><button type='submit' class='btn'>Stamp it</button></div></form>";
+    body.querySelector(".label").textContent = `${FULL[d.getUTCMonth()]} ${d.getUTCFullYear()} \u00b7 ${book.country}`;
+    body.querySelector("h3").textContent = book.title;
+    body.querySelector(".by").textContent = book.author;
+    body.querySelector(".cancel").addEventListener("click", () => dlg.close());
+    body.querySelector("form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const go = body.querySelector(".btn"), err = body.querySelector(".err"), code = body.querySelector("#code").value;
+      if (!code.trim()) { err.textContent = "Enter the code word from the meeting."; return; }
+      go.disabled = true; err.textContent = "";
+      const j = await doStamp(book, code);
+      if (j && j.ok) {
+        MEMBER.stamps = j.stamps; dlg.close();
+        render(MEMBER, monthKey(book));
+      } else { err.textContent = ERRORS[(j && j.error) || "server"] || ERRORS.server; go.disabled = false; }
+    });
+    dlg.showModal();
+    setTimeout(() => { const i = body.querySelector("#code"); if (i) i.focus(); }, 50);
+  }
+
+  async function loadMember() {
+    const id = new URLSearchParams(location.search).get("id") || "";
+    MEMBER_ID = id;
+    if (id === "demo") return DEMO;
+    if (!id) throw new Error("This passport link is missing its code. Use the link you were sent.");
+    if (!ENDPOINT) throw new Error("Passports aren't connected yet.");
+    const r = await fetch(ENDPOINT + "?id=" + encodeURIComponent(id));
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error("We couldn't find that passport. Check the link.");
+    return j;
+  }
+  function showMessage(text) {
+    const m = $("#app"); m.innerHTML = "";
+    const d = document.createElement("div"); d.className = "msg";
+    const h = document.createElement("h1"); h.textContent = "Passport";
+    const p = document.createElement("p"); p.textContent = text;
+    d.append(h, p); m.append(d);
+  }
+  const field = (label, value, small) => {
+    const f = document.createElement("div"); f.className = "field";
+    const l = document.createElement("p"); l.className = "label"; l.textContent = label;
+    const b = document.createElement("b"); b.textContent = value; if (small) b.className = "sm";
+    f.append(l, b); return f;
+  };
+
+  function render(member, justStamped) {
+    MEMBER = member;
+    const stamped = new Set((member.stamps || []).map(s => String(s).slice(0, 7)));
+    const NOW = nowKey();
+    const mine = BOOKS.filter(b => stamped.has(monthKey(b)));
+    const countries = new Set(mine.map(b => b.country));
+    const first = mine[0];
+    const app = $("#app"); app.innerHTML = "";
+    app.classList.toggle("still", !!justStamped);
+    document.title = (member.name || "Voyacosmo") + "'s Passport";
+
+    const ident = document.createElement("section"); ident.className = "page ident";
+    ident.innerHTML = "<div class='top'><p class='label'>Voyacosmo Book Club</p><p class='label'>Passport</p></div><p class='label'>Name</p><h1></h1><div class='fields'></div>";
+    ident.querySelector("h1").textContent = member.name || "Explorer";
+    ident.querySelector(".fields").append(
+      field("Stamps", mine.length),
+      field("Countries", countries.size),
+      field("First stamp", first ? `${FULL[new Date(first.date).getUTCMonth()]} ${new Date(first.date).getUTCFullYear()}` : "Not yet", true)
+    );
+    /* Offer to stamp the latest book that has happened, if it isn't stamped yet */
+    const due = [...BOOKS].reverse().find(b => monthKey(b) <= NOW);
+    if (due && !stamped.has(monthKey(due))) {
+      const cta = document.createElement("div"); cta.className = "cta";
+      const t = document.createElement("p");
+      const l = document.createElement("span"); l.className = "label"; l.textContent = "Ready to stamp";
+      t.append(l, `${due.title} \u00b7 ${due.country}`);
+      const go = document.createElement("button"); go.type = "button"; go.className = "btn"; go.textContent = "Stamp my passport";
+      go.addEventListener("click", () => askCode(due));
+      cta.append(t, go); ident.append(cta);
+    }
+    app.append(ident);
+
+    const years = [...new Set(BOOKS.map(b => b.date.slice(0, 4)))].sort().reverse();
+    let i = 0, newCell = null;
+    years.forEach(y => {
+      const sec = document.createElement("section"); sec.className = "page visas";
+      sec.innerHTML = "<div class='top'><p class='label'>Visas</p><span class='yr'></span></div>";
+      sec.querySelector(".yr").textContent = y;
+      const grid = document.createElement("div"); grid.className = "grid";
+      BOOKS.filter(b => b.date.startsWith(y)).forEach(b => {
+        const on = stamped.has(monthKey(b));
+        const cell = document.createElement("div"); cell.className = "cell" + (on ? "" : " open");
+        const btn = document.createElement("button"); btn.type = "button";
+        if (on) {
+          const sv = stampSVG(b, i);
+          if (justStamped === monthKey(b)) { sv.classList.add("press"); cell.classList.add("thud"); newCell = cell; }
+          btn.append(sv);
+          btn.setAttribute("aria-label", `${b.title}, ${b.country}. Show details`);
+          btn.addEventListener("click", () => openBook(b));
+        } else {
+          const future = monthKey(b) > NOW;
+          btn.append(openSVG(b, future));
+          if (future) { btn.disabled = true; btn.style.cursor = "default"; }
+          else { btn.setAttribute("aria-label", `Stamp ${b.title}, ${b.country}`); btn.addEventListener("click", () => askCode(b)); }
+        }
+        i++;
+        cell.append(btn); grid.append(cell);
+      });
+      sec.append(grid); app.append(sec);
+    });
+    const note = document.createElement("p"); note.className = "note";
+    note.textContent = "Save this page to your Home Screen to keep your passport handy. Tap a dashed page to stamp a month you missed.";
+    app.append(note);
+    if (newCell) {
+      newCell.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (navigator.vibrate) { setTimeout(() => navigator.vibrate(35), 420); }
+      const b = BOOKS.find(x => monthKey(x) === justStamped);
+      toast(b ? `Stamped! Welcome to ${shortCountry(b.country)}.` : "Stamped!");
+    }
+  }
+
+  loadMember().then(render).catch(e => showMessage(e.message));
+</script>
+</body>
+</html>
