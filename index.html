@@ -107,15 +107,26 @@
   .map .sea { fill: none; stroke: var(--line); stroke-width: .6; }
   .map .grat { fill: none; stroke: rgba(163,168,216,.10); stroke-width: .5; }
   .map .land { fill: var(--land); stroke: var(--night); stroke-width: .5; }
-  .map .land.visited { fill: rgba(240,178,92,.38); cursor: pointer; }
-  .map .land.visited:hover { fill: rgba(240,178,92,.6); }
-  .map .land.selected { fill: var(--star); }
-  .map .route { fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-dasharray: 2 5; stroke-linecap: round; opacity: .8; }
-  .map .pin { fill: var(--paper); stroke: var(--night); stroke-width: 1.5; }
-  .map .lbl { font-family: var(--serif); font-size: 22px; fill: var(--ink); paint-order: stroke; stroke: var(--night); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .map .land.visited { cursor: pointer; }
+  .map .land.visited:hover { filter: brightness(1.15); }
+  .map .land.dim { opacity: .3; }
+  .map .land.selected { stroke: #fff; stroke-width: 1.8; }
+  .map .lbl { font-family: var(--serif); font-size: 20px; fill: var(--ink); paint-order: stroke; stroke: var(--night); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
   .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
   .tabs button { background: transparent; color: var(--ink); border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 500; cursor: pointer; }
   .tabs button:hover { border-color: var(--star); }
+  .tabs button .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: baseline; background: var(--c); box-shadow: 0 0 0 1.5px rgba(10,12,35,.55); }
+  .map-note { color: var(--muted); font-size: .9rem; margin: -10px 0 22px; }
+  .km-help { margin: -12px 0 28px; }
+  .km-help > button { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .km-help > button:hover { color: var(--ink); }
+  .km-details { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); max-width: 640px; }
+  .km-details p { margin: 0 0 12px; font-size: .95rem; color: var(--muted); }
+  .km-details ol { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; font-size: .9rem; }
+  .km-details li { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .km-details li span { color: var(--ink); }
+  .km-details li em { font-style: normal; color: var(--muted); margin-right: 8px; }
+  .km-details li b { font-weight: 600; color: var(--star); white-space: nowrap; }
   .tabs button[aria-pressed="true"] { background: var(--star); border-color: var(--star); color: #1a1530; }
   .panel h3.country { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; margin: 0 0 22px; }
   .book { display: grid; grid-template-columns: 110px 1fr; gap: 20px; align-items: start; margin-bottom: 28px; }
@@ -125,6 +136,8 @@
   .book .blurb { margin: 0; font-size: .98rem; max-width: 44ch; }
 
   /* Reading list placards, grouped by year */
+  .more { margin: 8px 0 0; }
+  .more a { color: var(--star); text-underline-offset: 3px; }
   .year-group { margin: 0 0 40px; }
   .year-group h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; color: var(--star); margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .placards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
@@ -184,8 +197,10 @@
     </a>
     <nav class="main" aria-label="Main">
       <ul>
-        <li><a href="#schedule">Reading list</a></li>
+        <li><a href="#schedule">What's next</a></li>
         <li><a href="#countries">Where we've been</a></li>
+        <li><a href="archive.html">Archive</a></li>
+        <li id="navPass" hidden><a href="passport.html">My passport</a></li>
       </ul>
     </nav>
   </header>
@@ -206,16 +221,18 @@
     </div>
 
     <section class="block" id="schedule">
-      <h2>Reading list</h2>
-      <p class="sub">Every month, a new country. See what's coming up and the spark behind each pick.</p>
+      <h2>What's next</h2>
+      <p class="sub">Every month, a new country. This month's pick and what's coming up, with the spark behind each one.</p>
       <div id="scheduleList"></div>
     </section>
 
     <section class="block" id="countries">
       <h2>Where we've been</h2>
-      <p class="sub">Highlighted countries are ones we've read from. The dotted line follows the order we read them. Select a country to see its books.</p>
+      <p class="sub">Colored countries are ones we've read from. Select a country to see its books.</p>
       <div class="tabs year-tabs" id="yearTabs"></div>
+      <p class="map-note" id="mapNote"></p>
       <div class="stats-row" id="statsRow"></div>
+      <div class="km-help" id="kmHelp"></div>
       <div class="atlas" id="atlas">
         <div class="map" id="map"></div>
         <div class="panel">
@@ -239,7 +256,9 @@
 <!-- Map libraries (free, loaded from a CDN). If they fail to load, the page still works without the map. -->
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="config.js"></script>
 <script src="books.js"></script>
+<script src="feed.js"></script>
 <script>
   /* The book list lives in books.js (BOOKS_RAW). */
 
@@ -263,6 +282,16 @@
   const yearBooks = () => selectedYear === "all" ? BOOKS : BOOKS.filter(b => b.date && new Date(b.date).getFullYear() === selectedYear);
   let COUNTRIES = [...new Set(yearBooks().map(b => b.country))];
   const booksIn = c => yearBooks().filter(b => b.country === c);
+
+  /* One color per reading year. A country takes the color of the year we first read from it. */
+  const YEAR_COLORS = ["#f0b25c", "#5fd1c8", "#e48fd0", "#a6d96a", "#8fa8ff", "#ff8a7a"];
+  const yearColor = y => YEAR_COLORS[Math.max(0, YEARS.indexOf(y)) % YEAR_COLORS.length];
+  const ALL_COUNTRIES = new Set(BOOKS.map(b => b.country));
+  const firstYear = c => {
+    const ys = BOOKS.filter(b => b.country === c && b.date).map(b => new Date(b.date).getFullYear());
+    return ys.length ? Math.min(...ys) : null;
+  };
+  const countryColor = c => { const y = firstYear(c); return y == null ? "#a3a8d8" : yearColor(y); };
 
   function coverUrl(b) {
     if (b.cover) return b.cover;
@@ -355,7 +384,7 @@
     txt.innerHTML = "<p class='eyebrow'>This month's pick</p><h3></h3><p class='meta'></p><p class='msg'></p>";
     txt.querySelector("h3").textContent = book.title;
     txt.querySelector(".meta").textContent = `${book.author} — ${book.country}`;
-    txt.querySelector(".msg").textContent = book.blurb;
+    txt.querySelector(".msg").textContent = book.blurb || book.spark || "";
     el.appendChild(txt);
   }
 
@@ -367,11 +396,23 @@
     const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
     return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
   }
-  function readingStops() {
-    const seen = new Set(), stops = [];
-    yearBooks().forEach(b => { if (!seen.has(b.country) && b.anchor) { seen.add(b.country); stops.push(b.anchor); } });
-    return stops;
-  }
+  /* Distance traveled: for each book in reading order, the straight-line (great-circle) distance
+     from the previous book's country to this one, measured between the countries' anchor points
+     (usually the capital). Staying in the same country adds nothing. Undated books have no place in
+     the order, so they are left out. A leg counts toward the year of the book it arrives at. */
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const LEGS = (() => {
+    const dated = BOOKS.filter(b => b.date && b.anchor), legs = [];
+    for (let i = 1; i < dated.length; i++) {
+      const p = dated[i - 1], b = dated[i];
+      if (p.country === b.country) continue;
+      const d = new Date(b.date);
+      legs.push({ from: p.country, to: b.country, km: haversineKm(p.anchor, b.anchor), year: d.getFullYear(), label: `${MON[d.getMonth()]} ${d.getFullYear()}` });
+    }
+    return legs;
+  })();
+  const viewLegs = () => selectedYear === "all" ? LEGS : LEGS.filter(l => l.year === selectedYear);
+  let kmOpen = false;
   function animateCount(el, target) {
     if (!el) return;
     if (!target) { el.textContent = "0"; return; }
@@ -384,14 +425,37 @@
   }
   function renderStats() {
     const row = $("#statsRow");
-    const stops = readingStops();
-    let km = 0;
-    for (let i = 1; i < stops.length; i++) km += haversineKm(stops[i - 1], stops[i]);
+    const legs = viewLegs();
+    const km = legs.reduce((t, l) => t + l.km, 0);
     const suffix = selectedYear === "all" ? "" : ` in ${selectedYear}`;
     row.innerHTML = `<div class="stat"><span class="stat-num" id="statKm">0</span><span class="stat-label">km traveled${suffix}</span></div>
       <div class="stat"><span class="stat-num" id="statCountries">0</span><span class="stat-label">${COUNTRIES.length === 1 ? "country" : "countries"} visited${suffix}</span></div>`;
     animateCount($("#statKm"), Math.round(km));
     animateCount($("#statCountries"), COUNTRIES.length);
+
+    const help = $("#kmHelp");
+    help.innerHTML = "";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "How is this calculated?";
+    btn.setAttribute("aria-expanded", String(kmOpen));
+    const box = document.createElement("div");
+    box.className = "km-details"; box.hidden = !kmOpen;
+    const p = document.createElement("p");
+    p.textContent = "Each month we read a book from a new country. We measure the straight-line distance from one month's country to the next, between their capitals, and add the legs up. Staying in the same country adds nothing, and undated books aren't counted." + (selectedYear === "all" || selectedYear === YEARS[0] ? "" : ` Each leg counts toward the year it arrives in, so ${selectedYear} includes the hop from the last country of the year before.`);
+    const ol = document.createElement("ol");
+    if (!legs.length) { const li = document.createElement("li"); li.textContent = "No trips yet."; ol.append(li); }
+    legs.forEach(l => {
+      const li = document.createElement("li");
+      const sp = document.createElement("span");
+      const em = document.createElement("em"); em.textContent = l.label;
+      sp.append(em, `${l.from} \u2192 ${l.to}`);
+      const b = document.createElement("b"); b.textContent = Math.round(l.km).toLocaleString() + " km";
+      li.append(sp, b); ol.append(li);
+    });
+    box.append(p, ol);
+    btn.addEventListener("click", () => { kmOpen = !kmOpen; box.hidden = !kmOpen; btn.setAttribute("aria-expanded", String(kmOpen)); });
+    help.append(btn, box);
   }
 
   /* Year picker (tabs above the map) */
@@ -403,14 +467,18 @@
     options.forEach(y => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = y === "all" ? "All years" : y;
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.style.setProperty("--c", y === "all" ? `conic-gradient(${YEARS.map((yy, i) => `${yearColor(yy)} ${i * 100 / YEARS.length}% ${(i + 1) * 100 / YEARS.length}%`).join(",")})` : yearColor(y));
+      if (y === "all") dot.style.background = `conic-gradient(${YEARS.map((yy, i) => `${yearColor(yy)} ${i * 100 / YEARS.length}% ${(i + 1) * 100 / YEARS.length}%`).join(",")})`;
+      b.append(dot, y === "all" ? "All years" : String(y));
       b.setAttribute("aria-pressed", y === selectedYear);
       b.addEventListener("click", () => {
         if (y === selectedYear) return;
         selectedYear = y;
         COUNTRIES = [...new Set(yearBooks().map(b2 => b2.country))];
         selected = COUNTRIES.includes(selected) ? selected : COUNTRIES[0];
-        renderYearTabs(); renderTabs(); renderPanel(); updateMapYear(); renderStats();
+        renderYearTabs(); renderTabs(); renderPanel(); updateMapYear(); renderStats(); renderMapNote();
       });
       wrap.appendChild(b);
     });
@@ -455,8 +523,18 @@
     root.innerHTML = "";
     const now = new Date();
     const nowKey = now.getFullYear() * 12 + now.getMonth();
-    const dated = BOOKS.filter(b => b.date);
-    const years = [...new Set(dated.map(b => new Date(b.date).getFullYear()))].sort((a, b) => b - a);
+    const allDated = BOOKS.filter(b => b.date);
+    const monthIdx = b => { const d = new Date(b.date); return d.getFullYear() * 12 + d.getMonth(); };
+    /* Only this month and what's coming. Everything earlier lives in the archive. */
+    let dated = allDated.filter(b => monthIdx(b) >= nowKey);
+    if (!dated.length) {
+      dated = allDated.slice(-1);
+      const n = document.createElement("p");
+      n.className = "sub";
+      n.textContent = "No new picks announced yet. Next month's country is coming soon.";
+      root.appendChild(n);
+    }
+    const years = [...new Set(dated.map(b => new Date(b.date).getFullYear()))].sort((a, b) => a - b);
     years.forEach(y => {
       const group = document.createElement("div");
       group.className = "year-group";
@@ -479,6 +557,11 @@
           badge.className = "badge" + (diff > 0 ? " soon" : "");
           badge.textContent = diff === 0 ? "This month" : "Coming up";
           when.appendChild(badge);
+        } else {
+          const badge = document.createElement("span");
+          badge.className = "badge soon";
+          badge.textContent = "Latest pick";
+          when.appendChild(badge);
         }
         const t = document.createElement("h4"); t.textContent = b.title;
         const a = document.createElement("p"); a.className = "by"; a.textContent = b.author;
@@ -491,6 +574,13 @@
       group.append(h, grid);
       root.appendChild(group);
     });
+    const more = document.createElement("p");
+    more.className = "more";
+    const link = document.createElement("a");
+    link.href = "archive.html";
+    link.textContent = "See every book we've read in the archive \u2192";
+    more.appendChild(link);
+    root.appendChild(more);
   }
 
   /* Country tabs + panel */
@@ -529,40 +619,43 @@
   function select(c) {
     selected = c;
     renderTabs(); renderPanel();
-    if (window.d3) d3.selectAll("#map .land.visited").classed("selected", d => d.properties.name === c);
+    updateMapYear();
   }
 
   /* World map */
   let mapSvg = null, mapProj = null, mapPath = null, mapFeatures = null;
 
+  function renderMapNote() {
+    const n = $("#mapNote");
+    if (!n) return;
+    n.textContent = selectedYear === "all"
+      ? "Each country is colored by the year we first read from it."
+      : `Bright countries are the ones we read in ${selectedYear}. Faded ones are from other years.`;
+  }
+
   function updateMapYear() {
     if (!mapSvg) return;
-    const visited = new Set(COUNTRIES);
+    const visited = new Set(COUNTRIES), inAll = selectedYear === "all";
     const nBooks = n => booksIn(n).length + (booksIn(n).length === 1 ? " book" : " books");
+    const nm = d => d.properties.name;
 
     mapSvg.selectAll(".land")
-      .attr("class", d => "land" + (visited.has(d.properties.name) ? " visited" : "") + (d.properties.name === selected ? " selected" : ""))
-      .attr("tabindex", d => visited.has(d.properties.name) ? 0 : null)
-      .attr("aria-label", d => visited.has(d.properties.name) ? `${d.properties.name}, ${nBooks(d.properties.name)}. Show books` : null);
+      .attr("class", d => "land" + (visited.has(nm(d)) ? " visited" : (!inAll && ALL_COUNTRIES.has(nm(d)) ? " dim" : "")) + (nm(d) === selected ? " selected" : ""))
+      .style("fill", d => visited.has(nm(d)) ? (inAll ? countryColor(nm(d)) : yearColor(selectedYear)) : (ALL_COUNTRIES.has(nm(d)) ? countryColor(nm(d)) : null))
+      .attr("tabindex", d => visited.has(nm(d)) ? 0 : null)
+      .attr("aria-label", d => visited.has(nm(d)) ? `${nm(d)}, ${nBooks(nm(d))}. Show books` : null);
+    mapSvg.selectAll(".land title").remove();
+    mapSvg.selectAll(".land").filter(d => visited.has(nm(d))).append("title").text(d => `${nm(d)}: ${nBooks(nm(d))}`);
+    mapSvg.selectAll(".land.selected").raise();
 
-    mapSvg.selectAll(".route, .pin, .lbl").remove();
-
-    const anchorFor = c => {
-      const b = booksIn(c).find(x => x.anchor);
-      if (b) return b.anchor;
-      const f = mapFeatures.find(x => x.properties.name === c);
-      return f ? d3.geoCentroid(f) : null;
-    };
-    const stops = COUNTRIES.map(c => ({ c, xy: anchorFor(c) })).filter(s => s.xy);
-    if (stops.length > 1) mapSvg.insert("path", ".pin").attr("class", "route").attr("d", mapPath({ type: "LineString", coordinates: stops.map(s => s.xy) }));
-    stops.forEach(s => {
-      const [x, y] = mapProj(s.xy);
-      mapSvg.append("circle").attr("class", "pin").attr("cx", x).attr("cy", y).attr("r", 4.5);
-    });
-    mapSvg.append("g").selectAll("text").data(mapFeatures.filter(f => visited.has(f.properties.name))).join("text")
-      .attr("class", "lbl").attr("text-anchor", "middle")
-      .attr("transform", d => { const [x, y] = mapProj(anchorFor(d.properties.name) || d3.geoCentroid(d)); return `translate(${x},${y - 12})`; })
-      .text(d => d.properties.name);
+    /* One label, for the selected country only, so the map stays readable */
+    mapSvg.selectAll(".lbl").remove();
+    const f = mapFeatures.find(x => nm(x) === selected);
+    if (f && visited.has(selected)) {
+      const b = booksIn(selected).find(x => x.anchor);
+      const [x, y] = mapProj(b ? b.anchor : d3.geoCentroid(f));
+      mapSvg.append("text").attr("class", "lbl").attr("text-anchor", "middle").attr("x", x).attr("y", y - 10).text(selected);
+    }
   }
 
   async function loadMap() {
@@ -591,7 +684,6 @@
         .on("keydown", (e, d) => { if (COUNTRIES.includes(d.properties.name) && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(d.properties.name); } });
 
       updateMapYear();
-      select(selected);
     } catch (err) {
       mapEl.hidden = true; atlas.classList.add("no-map");
     }
@@ -675,7 +767,10 @@
   if (reduceMotion) { voyage.classList.add("reduced-motion"); $(".voyage-controls").hidden = true; }
   else setupCarousel();
 
-  buildTrack(); renderYearTabs(); renderTabs(); renderPanel(); loadMap();
+  /* Show "My passport" only in a browser that has opened a member's passport link */
+  try { const pid = localStorage.getItem("vc_pass"); if (pid) { const li = $("#navPass"); li.querySelector("a").href = "passport.html?id=" + encodeURIComponent(pid); li.hidden = false; } } catch (e) {}
+
+  buildTrack(); renderYearTabs(); renderTabs(); renderPanel(); renderMapNote(); loadMap();
   renderNowReading(); renderStats(); renderSchedule();
   setInterval(renderNowReading, 3600000);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buildTrack, 250); });

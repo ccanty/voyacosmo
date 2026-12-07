@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Passport">
+<meta name="apple-mobile-web-app-title" content="Voyacosmo">
+<link rel="apple-touch-icon" href="logo.png">
 <meta name="theme-color" content="#14173a">
 <title>Voyacosmo Passport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,7 +99,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .cell svg.stamp { animation: land .55s ease-out both; animation-delay: var(--d, 0s); }
-    main.still .cell svg.stamp:not(.press) { animation: none; }
+    #app.still .cell svg.stamp:not(.press) { animation: none; }
     .cell svg.stamp.press { animation: press .95s cubic-bezier(.2,.8,.3,1) both; animation-delay: 0s; }
     .cell.thud { animation: thud .4s .42s ease-out; }
   }
@@ -111,6 +112,67 @@
     100% { transform: scale(1) rotate(var(--r, 0deg)); }
   }
   @keyframes thud { 25% { transform: translateY(3px); } 55% { transform: translateY(-1px); } 100% { transform: none; } }
+  /* ---------- App shell: tab bar, pitch form, organizer pitches ---------- */
+  main { padding-bottom: 120px; }
+  #tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(14,16,41,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); z-index: 5; }
+  #tabbar[hidden] { display: none; }
+  #tabbar button { flex: 1; max-width: 200px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; padding: 10px 4px; border-radius: 10px; cursor: pointer; }
+  #tabbar button[hidden] { display: none; }
+  #tabbar button[aria-current="page"] { color: var(--star); background: rgba(240,178,92,.12); }
+  #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  .a2hs { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .a2hs p { margin: 0; font-size: .92rem; color: var(--muted); }
+  .a2hs b { color: var(--ink); }
+  .a2hs button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer; flex: none; }
+
+  .page h1.h { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.3rem); line-height: 1.1; margin: 4px 0 8px; }
+  .page .lede { color: #4d4660; margin: 0 0 16px; }
+  .page .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+  .chips span { font-size: .78rem; font-weight: 600; letter-spacing: .04em; padding: 4px 11px; border-radius: 999px; border: 1px dashed #8c8573; color: #8c8573; }
+  .chips span.on { border: 1px solid #27358f; background: #27358f; color: #fff; }
+  .tip { color: #4d4660; font-size: .92rem; margin: 6px 0 18px; min-height: 1.4em; }
+  .grp { margin: 0 0 8px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .grp h2 { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; margin: 0 0 10px; }
+  .grp h2 small { font-family: var(--sans); font-size: .78rem; color: var(--label); font-weight: 500; margin-left: 6px; }
+  .pf { position: relative; margin: 0 0 14px; }
+  .pf label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+  .pf input, .pf textarea { width: 100%; font: inherit; font-size: 1rem; padding: 11px 13px; border: 1px solid var(--rule); border-radius: 10px; background: #fffdf6; color: var(--pen); }
+  .pf textarea { min-height: 84px; resize: vertical; }
+  .pf .hint { color: var(--label); font-size: .82rem; margin: 5px 0 0; min-height: 1.1em; }
+  .pf ul.list { position: absolute; left: 0; right: 0; top: calc(100% - 14px); z-index: 8; margin: 0; padding: 4px; list-style: none; background: #fffdf6; border: 1.5px solid #27358f; border-radius: 10px; box-shadow: 0 14px 30px rgba(0,0,0,.25); max-height: 260px; overflow: auto; }
+  .pf ul.list[hidden] { display: none; }
+  .pf ul.list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+  .pf ul.list button:hover, .pf ul.list button:focus-visible { background: #ece4cf; }
+  .pf ul.list .p { display: block; font-weight: 600; }
+  .pf ul.list .s { display: block; color: var(--label); font-size: .85rem; }
+  .perr { color: #a42f2b; margin: 0 0 10px; min-height: 1.3em; font-size: .92rem; }
+  .done h2 { font-family: var(--serif); font-weight: 400; }
+
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+  .seg button { background: transparent; border: 1.5px solid var(--rule); color: var(--pen); border-radius: 999px; padding: 7px 16px; font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #27358f; border-color: #27358f; color: #fff; }
+  .sec h2 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; margin: 22px 0 4px; }
+  .sec .sub { color: #4d4660; font-size: .9rem; margin: 0 0 10px; }
+  .cn { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--label); margin: 14px 0 6px; }
+  .pc { border: 1px solid var(--rule); border-radius: 12px; background: rgba(255,253,246,.7); padding: 14px 15px; margin: 0 0 10px; }
+  .pc.decided { opacity: .6; }
+  .pc.confirmed { border-color: #1d6b50; background: rgba(29,107,80,.07); }
+  .badge.need { color: #a42f2b !important; border-color: #a42f2b !important; }
+  .pc .row button.primary { background: #27358f; color: #fff; border-color: #27358f; }
+  .pc .row { gap: 8px; }
+  .dlg { max-height: 86vh; overflow: auto; }
+  .dlg select { width: 100%; font: inherit; font-size: 1rem; padding: 11px 13px; border: 1px solid var(--rule); border-radius: 10px; background: #fffdf6; color: var(--pen); }
+  .pf select { width: 100%; font: inherit; font-size: 1rem; padding: 11px 13px; border: 1px solid var(--rule); border-radius: 10px; background: #fffdf6; color: var(--pen); }
+  .pc .meta { font-size: .78rem; color: var(--label); margin: 0 0 6px; }
+  .pc h3 { font-family: var(--serif); font-weight: 400; font-size: 1.1rem; line-height: 1.2; margin: 0 0 2px; }
+  .pc .by { color: var(--label); font-size: .9rem; margin: 0 0 6px; }
+  .pc .act { margin: 6px 0 0; }
+  .pc .spark { margin: 8px 0 0; font-style: italic; color: #4d4660; }
+  .pc .badge { display: inline-block; margin-top: 8px; font-size: .75rem; font-weight: 600; color: #1d6b50; border: 1px solid #1d6b50; border-radius: 999px; padding: 2px 10px; }
+  .pc .row { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .pc .row button { background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 14px; font: inherit; font-size: .85rem; cursor: pointer; color: var(--pen); }
 </style>
 </head>
 <body>
@@ -119,15 +181,28 @@
     <a class="logo" href="index.html" aria-label="Voyacosmo Book Club home"><img src="logo.png" alt="Voyacosmo Book Club"></a>
     <a class="home" href="index.html">Back to the club</a>
   </header>
-  <main id="app" aria-live="polite"></main>
+  <main>
+    <div id="app" aria-live="polite"></div>
+    <div id="pitchView" hidden></div>
+    <div id="orgView" hidden></div>
+    <div id="booksView" hidden></div>
+  </main>
+  <nav id="tabbar" hidden aria-label="App">
+    <button type="button" data-tab="passport" aria-current="page">Passport</button>
+    <button type="button" data-tab="pitch">Pitch</button>
+    <button type="button" data-tab="org" hidden>Pitches</button>
+    <button type="button" data-tab="books" hidden>Books</button>
+  </nav>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg" id="dlg-body"></div></dialog>
 
+<script src="config.js"></script>
 <script src="books.js"></script>
+<script src="feed.js"></script>
 <script>
-  /* Paste the Apps Script web app URL here once the Passports sheet is set up (see setup steps). */
-  const ENDPOINT = "";
+  /* The Apps Script web app URL lives in config.js. */
+  const ENDPOINT = PASSPORT_ENDPOINT;
 
   /* Sample passport for trying the design: open passport.html?id=demo (sample stamps only). */
   /* In the demo every book is stamped except the latest, so you can try stamping it (code word: demo). */
@@ -146,10 +221,13 @@
   let MEMBER = null, MEMBER_ID = "";
   const ERRORS = {
     code: "That code word doesn't match. Check with the organizer.",
-    locked: "Too many tries. Please wait ten minutes and try again.",
+    locked: "Too many tries for now. Please wait a while and try again.",
     future: "That month hasn't started yet.",
     notfound: "We couldn't find your passport. Check your link.",
     month: "Something went wrong with that month.",
+    empty: "Add a book, an activity, or both.",
+    incomplete: "A confirmed pick needs both a book and an activity.",
+    past: "That month has already passed.",
     server: "Something went wrong. Please try again."
   };
   function toast(t) { const e = $("#toast"); e.textContent = t; e.className = "on"; clearTimeout(toast.t); toast.t = setTimeout(() => e.className = "", 3800); }
@@ -280,7 +358,8 @@
     body.children[0].textContent = `${FULL[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${b.country}`;
     body.children[1].textContent = b.title;
     body.children[2].textContent = b.author;
-    body.children[3].textContent = b.blurb || "";
+    body.children[3].textContent = b.blurb || (b.spark ? "Why we picked it: " + b.spark : "") + (b.event ? "\nActivity: " + b.event : "");
+    body.children[3].style.whiteSpace = "pre-line";
     const x = Object.assign(document.createElement("button"), { type: "button", textContent: "Close" });
     x.addEventListener("click", () => dlg.close());
     body.append(x);
@@ -289,7 +368,7 @@
 
   async function doStamp(book, code) {
     const month = monthKey(book);
-    if (MEMBER_ID === "demo") {
+    if (MEMBER_ID.startsWith("demo")) {
       if (code.trim().toLowerCase() !== DEMO_WORD) return { ok: false, error: "code" };
       return { ok: true, stamps: [...new Set([...MEMBER.stamps, month])] };
     }
@@ -323,8 +402,8 @@
   async function loadMember() {
     const id = new URLSearchParams(location.search).get("id") || "";
     MEMBER_ID = id;
-    if (id === "demo") return DEMO;
-    if (!id) throw new Error("This passport link is missing its code. Use the link you were sent.");
+    if (id.startsWith("demo")) return Object.assign({}, DEMO, { stamps: DEMO.stamps.slice(), role: id === "demo-org" ? "organizer" : "member" });
+    if (!id) throw new Error("This page needs your personal passport link. Ask an organizer for yours.");
     if (!ENDPOINT) throw new Error("Passports aren't connected yet.");
     const r = await fetch(ENDPOINT + "?id=" + encodeURIComponent(id));
     const j = await r.json();
@@ -332,6 +411,7 @@
     return j;
   }
   function showMessage(text) {
+    $("#tabbar").hidden = true;
     const m = $("#app"); m.innerHTML = "";
     const d = document.createElement("div"); d.className = "msg";
     const h = document.createElement("h1"); h.textContent = "Passport";
@@ -355,6 +435,7 @@
     const app = $("#app"); app.innerHTML = "";
     app.classList.toggle("still", !!justStamped);
     document.title = (member.name || "Voyacosmo") + "'s Passport";
+    const hint = homeScreenHint(); if (hint) app.append(hint);
 
     const ident = document.createElement("section"); ident.className = "page ident";
     ident.innerHTML = "<div class='top'><p class='label'>Voyacosmo Book Club</p><p class='label'>Passport</p></div><p class='label'>Name</p><h1></h1><div class='fields'></div>";
@@ -376,6 +457,23 @@
       cta.append(t, go); ident.append(cta);
     }
     app.append(ident);
+
+    const soon = BOOKS.filter(b => b.confirmed && monthKey(b) >= NOW);
+    if (soon.length) {
+      const cu = document.createElement("section"); cu.className = "page sec";
+      cu.innerHTML = "<div class='top'><p class='label'>Coming up</p><p class='label'>Confirmed</p></div>";
+      soon.forEach(b => {
+        const c = document.createElement("article"); c.className = "pc confirmed";
+        const m = document.createElement("p"); m.className = "meta"; m.textContent = `${monthLabel(monthKey(b))} \u00b7 ${b.country}`;
+        const h = document.createElement("h3"); h.textContent = b.title;
+        const a = document.createElement("p"); a.className = "by"; a.textContent = b.author;
+        c.append(m, h, a);
+        if (b.event) { const e = document.createElement("p"); e.className = "act"; e.textContent = "Activity: " + b.event; c.append(e); }
+        if (b.spark) { const sp = document.createElement("p"); sp.className = "spark"; sp.textContent = "Spark: " + b.spark; c.append(sp); }
+        cu.append(c);
+      });
+      app.append(cu);
+    }
 
     const years = [...new Set(BOOKS.map(b => b.date.slice(0, 4)))].sort().reverse();
     let i = 0, newCell = null;
@@ -406,7 +504,10 @@
       sec.append(grid); app.append(sec);
     });
     const note = document.createElement("p"); note.className = "note";
-    note.textContent = "Save this page to your Home Screen to keep your passport handy. Tap a dashed page to stamp a month you missed.";
+    note.textContent = "Save this page to your Home Screen to keep your passport handy. Tap a dashed page to stamp a month you missed. ";
+    const out = document.createElement("a"); out.href = "index.html"; out.textContent = "Not you? Remove this passport from this browser.";
+    out.addEventListener("click", () => { try { localStorage.removeItem("vc_pass"); } catch (e) {} });
+    note.append(out);
     app.append(note);
     if (newCell) {
       newCell.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -416,7 +517,569 @@
     }
   }
 
-  loadMember().then(render).catch(e => showMessage(e.message));
+  /* ================= Member app: pitch tab + organizer pitches tab ================= */
+  const DEMO_PITCHES = [
+    { pid: "d1", name: "Sample Member", at: "2026-12-01T18:00:00Z", title: "Convenience Store Woman", author: "Sayaka Murata", country: "Japan", activity: "Dinner at a Japanese convenience-store-style izakaya", location: "", spark: "We loved Thousand Cranes and wanted something short and funny from Japan, with snacks.", status: "confirmed", month: "2027-01" },
+    { pid: "d2", name: "Sample Member", at: "2026-12-02T18:00:00Z", title: "Things Fall Apart", author: "Chinua Achebe", country: "Nigeria", activity: "", location: "", spark: "Heard it called the book that changed how people read African fiction.", status: "open" },
+    { pid: "d3", name: "Sample Member", at: "2026-12-03T18:00:00Z", title: "", author: "", country: "Ethiopia", activity: "Coffee ceremony at the new Ethiopian cafe downtown", location: "Downtown", spark: "A friend just went and said the ceremony is unforgettable.", status: "open" },
+    { pid: "d4", name: "Sample Member", at: "2026-12-04T18:00:00Z", title: "Norwegian Wood", author: "Haruki Murakami", country: "Japan", activity: "", location: "", spark: "", status: "open" }
+  ];
+  let PITCHES = null, orgShowDecided = false;
+
+  const TABS = ["passport", "pitch", "org", "books"];
+  function showTab(name) {
+    const views = { passport: $("#app"), pitch: $("#pitchView"), org: $("#orgView"), books: $("#booksView") };
+    TABS.forEach(t => { views[t].hidden = t !== name; });
+    document.querySelectorAll("#tabbar button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false"));
+    window.scrollTo(0, 0);
+    if (name === "org") loadOrg();
+    if (name === "books") renderBooks();
+  }
+  document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  /* ---- Pitch form ---- */
+  function buildPitch() {
+    const v = $("#pitchView");
+    v.innerHTML = `
+      <section class="page pitch">
+        <div class="top"><p class="label">Pitch an idea</p><p class="label">Voyacosmo</p></div>
+        <h1 class="h">What should we read or do next?</h1>
+        <p class="lede">Pitch a book, a club activity, or both. You only need one, but pairing them, and sharing the spark behind the idea, makes a pitch much easier to choose.</p>
+        <div class="chips" id="p-chips" aria-hidden="true"><span data-k="book">Book</span><span data-k="activity">Activity</span><span data-k="spark">Spark</span><span data-k="country">Country</span></div>
+        <p class="tip" id="p-tip">Start with a book, an activity, or both.</p>
+        <form id="p-form" novalidate>
+          <div class="grp">
+            <h2>The book <small>optional if you have an activity</small></h2>
+            <div class="pf"><label for="p-title">Title</label>
+              <input id="p-title" maxlength="200" autocomplete="off" placeholder="Start typing a title" role="combobox" aria-expanded="false" aria-controls="p-titleList">
+              <ul class="list" id="p-titleList" role="listbox" hidden></ul>
+              <p class="hint">Pick a result to fill in the author and a country guess.</p></div>
+            <div class="pf"><label for="p-author">Author</label><input id="p-author" maxlength="200" autocomplete="off"></div>
+          </div>
+          <div class="grp">
+            <h2>The activity <small>optional if you have a book</small></h2>
+            <div class="pf"><label for="p-activity">Your idea</label>
+              <textarea id="p-activity" maxlength="1500" placeholder="A potluck themed on the book, a bookstore trip, a film night…"></textarea></div>
+            <div class="pf"><label for="p-place">Location <span style="font-weight:400;color:var(--label)">(optional)</span></label>
+              <input id="p-place" maxlength="300" autocomplete="off" placeholder="Search for a restaurant, store, park…" role="combobox" aria-expanded="false" aria-controls="p-placeList">
+              <ul class="list" id="p-placeList" role="listbox" hidden></ul></div>
+          </div>
+          <div class="grp">
+            <h2>The connection <small>encouraged</small></h2>
+            <div class="pf"><label for="p-country">Country</label>
+              <input id="p-country" maxlength="100" list="p-countryList" autocomplete="off">
+              <datalist id="p-countryList"></datalist>
+              <p class="hint" id="p-countryHint">The country the book or activity connects to.</p></div>
+            <div class="pf"><label for="p-spark">The spark</label>
+              <textarea id="p-spark" maxlength="1500" placeholder="What inspired this? Why this book, this place, this month?"></textarea></div>
+          </div>
+          <p class="perr" id="p-err" role="alert"></p>
+          <button class="btn" type="submit" id="p-send">Send pitch</button>
+        </form>
+        <div class="done" id="p-done" hidden>
+          <h2>Pitch sent</h2>
+          <p>Thank you! The organizers will take a look.</p>
+          <button class="btn" type="button" id="p-again">Pitch another</button>
+        </div>
+      </section>`;
+    initPitchForm();
+  }
+
+  function initPitchForm() {
+    const $p = id => document.getElementById(id);
+    const sync = () => {
+      const has = { book: !!$p("p-title").value.trim(), activity: !!$p("p-activity").value.trim(), spark: !!$p("p-spark").value.trim(), country: !!$p("p-country").value.trim() };
+      document.querySelectorAll("#p-chips span").forEach(s => s.classList.toggle("on", has[s.dataset.k]));
+      let tip = "Start with a book, an activity, or both.";
+      if (has.book && has.activity) tip = has.spark ? (has.country ? "A complete pitch. Nice." : "Almost there. Add the country it connects to.") : "A pair! Add the spark behind it to finish.";
+      else if (has.book) tip = "Great pick. Got an activity that would go with it?";
+      else if (has.activity) tip = "Fun idea. Is there a book that fits it?";
+      $p("p-tip").textContent = tip;
+      $p("p-err").textContent = "";
+    };
+    ["p-title", "p-author", "p-activity", "p-spark", "p-country", "p-place"].forEach(id => $p(id).addEventListener("input", sync));
+
+    /* Country names from the same world-map data the site uses */
+    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r => r.json()).then(w => {
+      const names = w.objects.countries.geometries.map(g => g.properties.name).filter(n => n && n !== "Antarctica").sort((a, b) => a.localeCompare(b));
+      $p("p-countryList").innerHTML = names.map(c => `<option value="${c.replace(/"/g, "&quot;")}">`).join("");
+    }).catch(() => {});
+
+  /* Wikidata country names -> the spellings the site's world map uses */
+  const COUNTRY_FIX = {
+    "United States": "United States of America", "Czech Republic": "Czechia",
+    "Democratic Republic of the Congo": "Dem. Rep. Congo", "Republic of the Congo": "Congo",
+    "Bosnia and Herzegovina": "Bosnia and Herz.", "Dominican Republic": "Dominican Rep.",
+    "Central African Republic": "Central African Rep.", "South Sudan": "S. Sudan",
+    "Equatorial Guinea": "Eq. Guinea", "Ivory Coast": "Côte d'Ivoire", "Eswatini": "eSwatini",
+    "People's Republic of China": "China", "Russian Federation": "Russia", "Burma": "Myanmar",
+    "Kingdom of the Netherlands": "Netherlands", "Republic of Ireland": "Ireland",
+    "State of Palestine": "Palestine"
+  };
+  const fixCountry = n => COUNTRY_FIX[n] || n;
+
+  /* Generic type-ahead: fetcher(q) -> [{primary, secondary, ...}], onPick(item) */
+  function typeahead(input, list, fetcher, onPick) {
+    let timer, seq = 0;
+    const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); };
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 3) { close(); return; }
+      timer = setTimeout(async () => {
+        const mine = ++seq;
+        let items = [];
+        try { items = await fetcher(q); } catch (e) { items = []; }
+        if (mine !== seq) return;
+        list.innerHTML = "";
+        items.forEach(it => {
+          const li = document.createElement("li");
+          const b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("role", "option");
+          const p = Object.assign(document.createElement("span"), { className: "p", textContent: it.primary });
+          const s = Object.assign(document.createElement("span"), { className: "s", textContent: it.secondary || "" });
+          b.append(p, s);
+          b.addEventListener("click", () => { close(); onPick(it); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        list.hidden = !items.length;
+        input.setAttribute("aria-expanded", String(!!items.length));
+      }, 350);
+    });
+    list.addEventListener("mousedown", e => e.preventDefault());
+    input.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    document.addEventListener("click", e => { if (!list.contains(e.target) && e.target !== input) close(); });
+  }
+
+  /* Books: Open Library search, then author country via Wikidata */
+  let picked = null, countryTouched = false;
+  $("#p-country").addEventListener("input", () => { countryTouched = true; });
+  $("#p-title").addEventListener("input", () => { picked = null; });
+
+  async function searchBooks(q) {
+    const url = "https://openlibrary.org/search.json?limit=6&fields=title,author_name,author_key,first_publish_year,isbn&title=" + encodeURIComponent(q);
+    const j = await (await fetch(url)).json();
+    return (j.docs || []).filter(d => d.title).map(d => ({
+      primary: d.title,
+      secondary: [(d.author_name || [])[0], d.first_publish_year].filter(Boolean).join(", "),
+      title: d.title,
+      author: (d.author_name || [])[0] || "",
+      authorKey: (d.author_key || [])[0] || "",
+      isbn: (d.isbn || []).find(x => /^97[89]\d{10}$/.test(x)) || ""
+    }));
+  }
+
+  const wd = id => fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&languages=en&props=claims|labels&ids=${id}`)
+    .then(r => r.json()).then(j => j.entities[id]);
+  function claimId(ent, prop) {
+    const all = (ent.claims && ent.claims[prop] || []).filter(c => c.rank !== "deprecated" && c.mainsnak && c.mainsnak.datavalue);
+    const current = all.filter(c => !(c.qualifiers && c.qualifiers.P582));
+    const best = current.find(c => c.rank === "preferred") || current[0] || all[0];
+    return best ? best.mainsnak.datavalue.value.id : null;
+  }
+  async function lookupCountry(authorKey) {
+    const a = await (await fetch(`https://openlibrary.org/authors/${authorKey}.json`)).json();
+    const q = a.remote_ids && a.remote_ids.wikidata;
+    if (!q) return "";
+    const person = await wd(q);
+    let cid = null;
+    const birth = claimId(person, "P19");
+    if (birth) cid = claimId(await wd(birth), "P17");
+    if (!cid) cid = claimId(person, "P27");
+    if (!cid) return "";
+    const c = await wd(cid);
+    return fixCountry((c.labels && c.labels.en && c.labels.en.value) || "");
+  }
+
+  typeahead($("#p-title"), $("#p-titleList"), searchBooks, async it => {
+    picked = it;
+    $("#p-title").value = it.title;
+    $("#p-author").value = it.author;
+    const hint = $("#p-countryHint");
+    if (countryTouched && $("#p-country").value) return;
+    if (!it.authorKey) { hint.textContent = "Add the country yourself."; return; }
+    hint.textContent = "Looking up the author's country…";
+    try {
+      const c = await lookupCountry(it.authorKey);
+      if (picked !== it) return;
+      if (c && !countryTouched) { $("#p-country").value = c; hint.textContent = "Guessed from the author's birthplace. Change it if the book is from somewhere else."; }
+      else hint.textContent = c ? "" : "Couldn't find it. Add the country yourself.";
+    } catch (e) { hint.textContent = "Couldn't look it up. Add the country yourself."; }
+  });
+
+  /* Locations: Photon (OpenStreetMap data), built for type-ahead */
+  async function searchPlaces(q) {
+    const j = await (await fetch("https://photon.komoot.io/api/?limit=6&lang=en&q=" + encodeURIComponent(q))).json();
+    return (j.features || []).map(f => {
+      const p = f.properties || {};
+      const street = [p.street, p.housenumber].filter(Boolean).join(" ");
+      const name = p.name || street;
+      const rest = [p.name ? street : "", p.city || p.town || p.village || p.district, p.state, p.country].filter(Boolean).join(", ");
+      return { primary: name, secondary: rest, value: [name, rest].filter(Boolean).join(", ") };
+    }).filter(x => x.primary);
+  }
+  typeahead($("#p-place"), $("#p-placeList"), searchPlaces, it => { $("#p-place").value = it.value; });
+
+
+
+    const form = $p("p-form"), err = $p("p-err"), send = $p("p-send");
+    form.addEventListener("submit", async e => {
+      e.preventDefault(); err.textContent = "";
+      const title = $p("p-title").value.trim(), activity = $p("p-activity").value.trim();
+      if (!title && !activity) { err.textContent = "Add a book, an activity, or both."; return; }
+      const payload = {
+        action: "pitch", id: MEMBER_ID, title, author: $p("p-author").value.trim(), isbn: picked ? picked.isbn : "",
+        country: $p("p-country").value.trim(), activity, location: $p("p-place").value.trim(), spark: $p("p-spark").value.trim()
+      };
+      send.disabled = true; send.textContent = "Sending…";
+      let j;
+      if (MEMBER_ID.startsWith("demo")) {
+        DEMO_PITCHES.unshift({ pid: "d" + Date.now(), name: MEMBER.name, at: new Date().toISOString(), title, author: payload.author, country: payload.country, activity, location: payload.location, spark: payload.spark, status: "open" });
+        j = { ok: true };
+      } else {
+        try { j = await (await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(payload) })).json(); }
+        catch (x) { j = { ok: false, error: "server" }; }
+      }
+      send.disabled = false; send.textContent = "Send pitch";
+      if (j && j.ok) {
+        form.hidden = true; $p("p-done").hidden = false; $p("p-tip").hidden = true; $p("p-chips").hidden = true; PITCHES = null;
+        if (navigator.vibrate) navigator.vibrate(25);
+      } else err.textContent = ERRORS[(j && j.error) || "server"] || ERRORS.server;
+    });
+    $p("p-again").addEventListener("click", buildPitch);
+  }
+
+  /* ---- Organizer pitches ---- */
+  async function loadOrg() {
+    const v = $("#orgView");
+    if (!PITCHES) {
+      v.innerHTML = "<section class='page'><p class='label'>Loading pitches…</p></section>";
+      if (MEMBER_ID.startsWith("demo")) PITCHES = DEMO_PITCHES;
+      else {
+        try {
+          const j = await (await fetch(ENDPOINT + "?" + new URLSearchParams({ action: "pitches", id: MEMBER_ID }))).json();
+          if (!j.ok) throw new Error(j.error);
+          PITCHES = j.pitches;
+        } catch (x) { v.innerHTML = ""; const s = document.createElement("section"); s.className = "page"; s.textContent = "Couldn't load pitches. Try again in a moment."; v.append(s); return; }
+      }
+    }
+    renderOrg();
+  }
+  async function setDecided(p, status) {
+    if (MEMBER_ID.startsWith("demo")) { p.status = status; renderOrg(); return; }
+    try {
+      const j = await (await fetch(ENDPOINT + "?" + new URLSearchParams({ action: "decide", id: MEMBER_ID, pid: p.pid, status }))).json();
+      if (!j.ok) throw new Error();
+      p.status = status; renderOrg();
+    } catch (x) { toast("Couldn't update that. Try again."); }
+  }
+  const monthLabel = m => m ? `${FULL[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}` : "";
+  function pitchCard(p, matches) {
+    const c = document.createElement("article"); c.className = "pc" + (p.status === "decided" ? " decided" : p.status === "confirmed" ? " confirmed" : "");
+    const meta = document.createElement("p"); meta.className = "meta";
+    const d = p.at ? new Date(p.at) : null;
+    meta.textContent = (p.status === "confirmed" ? `${monthLabel(p.month)} · ` : "") + `${p.country || "No country yet"} · ${p.name || "Member"}${d && !isNaN(d) ? " · " + d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""}`;
+    c.append(meta);
+    if (p.title) {
+      const h = document.createElement("h3"); h.textContent = p.title; c.append(h);
+      if (p.author) { const a = document.createElement("p"); a.className = "by"; a.textContent = p.author; c.append(a); }
+    }
+    if (p.activity) {
+      const a = document.createElement("p"); a.className = "act";
+      a.textContent = (p.title ? "Activity: " : "") + p.activity + (p.location ? ` (${p.location})` : "");
+      c.append(a);
+    }
+    if (p.spark) { const s = document.createElement("p"); s.className = "spark"; s.textContent = "Spark: " + p.spark; c.append(s); }
+    if (p.status === "open" && (!p.title || !p.activity)) { const b = document.createElement("span"); b.className = "badge need"; b.textContent = p.title ? "Needs an activity" : "Needs a book"; c.append(b); c.append(" "); }
+    if (matches) { const b = document.createElement("span"); b.className = "badge"; b.textContent = matches; c.append(b); }
+    const row = document.createElement("div"); row.className = "row";
+    const mk = (label, fn, primary) => { const btn = document.createElement("button"); btn.type = "button"; btn.textContent = label; if (primary) btn.className = "primary"; btn.addEventListener("click", fn); row.append(btn); };
+    if (p.status === "open") { mk("Mark decided", () => setDecided(p, "decided")); mk("Edit & confirm", () => editPitch(p), true); }
+    else if (p.status === "confirmed") { mk("Unconfirm", () => unconfirmPitch(p)); mk("Edit", () => editPitch(p), true); }
+    else mk("Reopen", () => setDecided(p, "open"));
+    c.append(row);
+    return c;
+  }
+
+  /* Month choices: this month and the next eleven, noting any that already have a confirmed pick */
+  function monthOptions(p) {
+    const out = [], now = new Date();
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      out.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"));
+    }
+    if (p.month && !out.includes(p.month)) out.unshift(p.month);
+    return out.map(v => {
+      const taken = (PITCHES || []).find(x => x.status === "confirmed" && x.month === v && x.pid !== p.pid);
+      return { v, l: monthLabel(v) + (taken ? ` (has: ${taken.title})` : "") };
+    });
+  }
+  function editPitch(p) {
+    const body = $("#dlg-body");
+    body.innerHTML = `<form id="e-form" novalidate><p class="label">${p.status === "confirmed" ? "Edit confirmed pick" : "Complete and confirm"}</p><h3 id="dlg-title">Pitch details</h3>
+      <p class="by">Add anything that's missing, then confirm it for a month.</p>
+      <div class="pf"><label for="e-title">Book title</label><input id="e-title" maxlength="200" autocomplete="off"></div>
+      <div class="pf"><label for="e-author">Author</label><input id="e-author" maxlength="200" autocomplete="off"></div>
+      <div class="pf"><label for="e-activity">Activity</label><textarea id="e-activity" maxlength="1500"></textarea></div>
+      <div class="pf"><label for="e-place">Location (optional)</label><input id="e-place" maxlength="300" autocomplete="off"></div>
+      <div class="pf"><label for="e-country">Country</label><input id="e-country" maxlength="100" list="p-countryList" autocomplete="off"></div>
+      <div class="pf"><label for="e-spark">The spark</label><textarea id="e-spark" maxlength="1500"></textarea></div>
+      <div class="pf"><label for="e-month">Month</label><select id="e-month"></select></div>
+      <p class="err" id="e-err" role="alert"></p>
+      <div class="row"><button type="button" id="e-cancel">Cancel</button><button type="button" id="e-save">Save</button><button type="submit" class="btn" id="e-go">Confirm for month</button></div></form>`;
+    const $e = id => document.getElementById(id);
+    $e("e-title").value = p.title || ""; $e("e-author").value = p.author || ""; $e("e-activity").value = p.activity || "";
+    $e("e-place").value = p.location || ""; $e("e-country").value = p.country || ""; $e("e-spark").value = p.spark || "";
+    const sel = $e("e-month");
+    sel.append(new Option("Choose a month", ""));
+    monthOptions(p).forEach(o => sel.append(new Option(o.l, o.v)));
+    sel.value = p.month || "";
+    let replace = false;
+    const read = () => ({ title: $e("e-title").value.trim(), author: $e("e-author").value.trim(), activity: $e("e-activity").value.trim(), location: $e("e-place").value.trim(), country: $e("e-country").value.trim(), spark: $e("e-spark").value.trim(), month: sel.value });
+    async function send(confirm) {
+      const f = read(), err = $e("e-err"); err.textContent = "";
+      if (!f.title && !f.activity) { err.textContent = "Keep at least a book or an activity."; return; }
+      if (confirm && (!f.title || !f.activity)) { err.textContent = `To confirm, add ${!f.title ? "a book" : "an activity"} as well.`; return; }
+      if (confirm && !f.month) { err.textContent = "Choose a month to confirm it for."; return; }
+      $e("e-go").disabled = $e("e-save").disabled = true;
+      let j;
+      if (MEMBER_ID.startsWith("demo")) {
+        const taken = confirm && PITCHES.find(x => x !== p && x.status === "confirmed" && x.month === f.month);
+        if (taken && !replace) j = { ok: false, error: "taken", title: taken.title };
+        else { if (taken) { taken.status = "open"; taken.month = ""; } j = { ok: true }; }
+      } else {
+        try { j = await (await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(Object.assign({ action: "savepitch", id: MEMBER_ID, pid: p.pid, isbn: p.isbn || "", confirm, replace }, f)) })).json(); }
+        catch (x) { j = { ok: false, error: "server" }; }
+      }
+      $e("e-go").disabled = $e("e-save").disabled = false;
+      if (j && j.ok) {
+        Object.assign(p, f, confirm ? { status: "confirmed" } : (p.status === "confirmed" ? { month: f.month } : {}));
+        dlg.close();
+        toast(confirm ? `Confirmed for ${monthLabel(f.month)}.` : "Saved.");
+        await refreshAfterBoardChange();
+      } else if (j && j.error === "taken") {
+        replace = true; err.textContent = `${monthLabel(f.month)} already has “${j.title}”. Confirm again to replace it.`;
+        $e("e-go").textContent = "Replace and confirm";
+      } else err.textContent = ERRORS[(j && j.error) || "server"] || ERRORS.server;
+    }
+    $e("e-cancel").addEventListener("click", () => dlg.close());
+    $e("e-save").addEventListener("click", () => send(false));
+    $e("e-form").addEventListener("submit", ev => { ev.preventDefault(); send(true); });
+    sel.addEventListener("change", () => { replace = false; $e("e-go").textContent = "Confirm for month"; $e("e-err").textContent = ""; });
+    dlg.showModal();
+  }
+  async function unconfirmPitch(p) {
+    if (MEMBER_ID.startsWith("demo")) { p.status = "open"; p.month = ""; }
+    else {
+      try { const j = await (await fetch(ENDPOINT + "?" + new URLSearchParams({ action: "unconfirm", id: MEMBER_ID, pid: p.pid }))).json(); if (!j.ok) throw new Error(); p.status = "open"; p.month = ""; }
+      catch (x) { toast("Couldn't update that. Try again."); return; }
+    }
+    toast("Back to open pitches.");
+    await refreshAfterBoardChange();
+  }
+  /* After any board change: redraw the board, and refresh the passport so confirmed picks show up there too */
+  async function refreshAfterBoardChange() {
+    renderOrg();
+    await mergeFeed();
+    render(MEMBER);
+  }
+  function renderOrg() {
+    const v = $("#orgView"); v.innerHTML = "";
+    const sec = document.createElement("section"); sec.className = "page sec";
+    sec.innerHTML = "<div class='top'><p class='label'>Pitches</p><p class='label'>Organizers only</p></div><h1 class='h'>Pitch board</h1><div class='seg'><button type='button' data-s='open'>Open</button><button type='button' data-s='decided'>Decided</button></div>";
+    sec.querySelectorAll(".seg button").forEach(b => {
+      b.setAttribute("aria-pressed", String((b.dataset.s === "decided") === orgShowDecided));
+      b.addEventListener("click", () => { orgShowDecided = b.dataset.s === "decided"; renderOrg(); });
+    });
+    const all = PITCHES || [];
+    const list = all.filter(p => p.status === (orgShowDecided ? "decided" : "open"));
+    const full = list.filter(p => p.title && p.activity), books = list.filter(p => p.title && !p.activity), acts = list.filter(p => !p.title && p.activity);
+    const openAll = all.filter(p => p.status === "open");
+    const sameCountry = (c, pred) => c ? openAll.filter(x => x.country === c && pred(x)).length : 0;
+    const group = (items, matchFn) => {
+      const by = {};
+      items.forEach(p => { const k = p.country || "No country yet"; (by[k] = by[k] || []).push(p); });
+      Object.keys(by).sort().forEach(k => {
+        const h = document.createElement("p"); h.className = "cn"; h.textContent = k; sec.append(h);
+        by[k].forEach(p => sec.append(pitchCard(p, matchFn ? matchFn(p) : "")));
+      });
+    };
+    const section = (title, sub, items, matchFn) => {
+      const h = document.createElement("h2"); h.textContent = `${title} (${items.length})`; sec.append(h);
+      const s = document.createElement("p"); s.className = "sub"; s.textContent = sub; sec.append(s);
+      if (!items.length) { const e = document.createElement("p"); e.className = "sub"; e.textContent = "Nothing here yet."; sec.append(e); return; }
+      group(items, matchFn);
+    };
+    if (!orgShowDecided) {
+      const conf = all.filter(p => p.status === "confirmed").sort((a, b) => (a.month || "").localeCompare(b.month || ""));
+      const h = document.createElement("h2"); h.textContent = `Confirmed months (${conf.length})`; sec.append(h);
+      const s = document.createElement("p"); s.className = "sub"; s.textContent = "Picks scheduled for a month. These show as Coming up on the site and in the member app."; sec.append(s);
+      if (!conf.length) { const e = document.createElement("p"); e.className = "sub"; e.textContent = "Nothing confirmed yet. Open a pitch below and tap Edit & confirm."; sec.append(e); }
+      conf.forEach(p => sec.append(pitchCard(p)));
+    }
+    section("Full pitches", "A book and an activity, ready to confirm.", full);
+    section("Books needing an activity", "Add an activity yourself with Edit & confirm, or wait for one.", books, p => {
+      const n = sameCountry(p.country, x => !x.title && x.activity); return n ? `${n} activity idea${n > 1 ? "s" : ""} from ${p.country} could pair` : "";
+    });
+    section("Activities needing a book", "Add a book yourself with Edit & confirm, or wait for one.", acts, p => {
+      const n = sameCountry(p.country, x => x.title && !x.activity); return n ? `${n} book pitch${n > 1 ? "es" : ""} from ${p.country} could pair` : "";
+    });
+    v.append(sec);
+  }
+
+  /* ---- Books tab (organizers): edit the list the site is built from, no code needed ---- */
+  const isDemo = () => MEMBER_ID.startsWith("demo");
+  const bookMonth = b => (b.date || "").slice(0, 7);
+  async function syncBooks() {
+    try {
+      const j = await (await fetch(ENDPOINT + "?action=feed")).json();
+      if (!j.ok) throw 0;
+      localStorage.setItem("vc_feed", JSON.stringify({ ok: true, books: j.books, picks: j.picks }));
+    } catch (e) { toast("Saved, but couldn't refresh. Reload the page."); return; }
+    location.hash = "books"; location.reload();
+  }
+  function renderBooks() {
+    const v = $("#booksView"); v.innerHTML = "";
+    const sec = document.createElement("section"); sec.className = "page sec";
+    sec.innerHTML = "<div class='top'><p class='label'>Books</p><p class='label'>Organizers only</p></div><h1 class='h'>Book list</h1><p class='sub'>This is the list behind the site’s Coming up, Archive and map. A month in the future shows as Coming up; this month is the featured pick.</p>";
+    const add = document.createElement("button"); add.type = "button"; add.className = "btn"; add.textContent = "Add a book";
+    add.addEventListener("click", () => editBook(null)); sec.append(add);
+    const nowM = new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0");
+    const list = BOOKS_RAW.slice();
+    const up = list.filter(b => bookMonth(b) >= nowM && b.date).sort((a, b) => a.date.localeCompare(b.date));
+    const past = list.filter(b => b.date && bookMonth(b) < nowM).sort((a, b) => b.date.localeCompare(a.date));
+    const undated = list.filter(b => !b.date);
+    const part = (title, items) => {
+      const h = document.createElement("h2"); h.textContent = `${title} (${items.length})`; sec.append(h);
+      if (!items.length) { const e = document.createElement("p"); e.className = "sub"; e.textContent = "Nothing here."; sec.append(e); }
+      items.forEach(b => {
+        const c = document.createElement("article"); c.className = "pc";
+        const m = document.createElement("p"); m.className = "meta"; m.textContent = `${b.date ? monthLabel(bookMonth(b)) : "No date"} · ${b.country}`;
+        const t = document.createElement("h3"); t.textContent = b.title;
+        const a = document.createElement("p"); a.className = "by"; a.textContent = b.author || "";
+        c.append(m, t, a);
+        if (b.edited || b.fromSheet) { const g = document.createElement("span"); g.className = "badge"; g.textContent = b.fromSheet ? "Added in app" : "Edited in app"; c.append(g); }
+        const row = document.createElement("div"); row.className = "row";
+        const btn = document.createElement("button"); btn.type = "button";
+        if (b.confirmed) { const n = document.createElement("p"); n.className = "sub"; n.textContent = "Confirmed from a pitch. Change it on the Pitches tab."; c.append(n); }
+        else { btn.textContent = "Edit"; btn.className = "primary"; btn.addEventListener("click", () => editBook(b)); row.append(btn); c.append(row); }
+        sec.append(c);
+      });
+    };
+    part("Coming up and this month", up); part("Past books", past);
+    if (undated.length) part("No date yet", undated);
+    const hid = ((window.VC_FEED && VC_FEED.books) || []).filter(r => r.hidden);
+    if (hid.length) {
+      const h = document.createElement("h2"); h.textContent = `Hidden (${hid.length})`; sec.append(h);
+      hid.forEach(r => {
+        const c = document.createElement("article"); c.className = "pc decided";
+        const t = document.createElement("h3"); t.textContent = r.title; c.append(t);
+        const row = document.createElement("div"); row.className = "row";
+        const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Restore";
+        btn.addEventListener("click", async () => { if (await removeBookRow(r.key)) toast("Restored."); });
+        row.append(btn); c.append(row); sec.append(c);
+      });
+    }
+    v.append(sec);
+  }
+  async function removeBookRow(key) {
+    if (isDemo()) { toast("Demo only. Nothing is saved."); return true; }
+    try { const j = await (await fetch(ENDPOINT + "?" + new URLSearchParams({ action: "removebook", id: MEMBER_ID, key }))).json(); if (!j.ok) throw 0; }
+    catch (e) { toast("Couldn't do that. Try again."); return false; }
+    await syncBooks(); return true;
+  }
+  function editBook(b) {
+    const isNew = !b, body = $("#dlg-body");
+    body.innerHTML = `<form id="b-form" novalidate><p class="label">${isNew ? "New book" : "Edit book"}</p><h3 id="dlg-title">${isNew ? "Add a book" : "Book details"}</h3>
+      <div class="pf"><label for="b-title">Title</label><input id="b-title" maxlength="200" autocomplete="off"></div>
+      <div class="pf"><label for="b-author">Author</label><input id="b-author" maxlength="200" autocomplete="off"></div>
+      <div class="pf"><label for="b-country">Country</label><input id="b-country" maxlength="100" list="p-countryList" autocomplete="off"></div>
+      <div class="pf"><label for="b-month">Month</label><input id="b-month" type="month"></div>
+      <div class="pf"><label for="b-isbn">ISBN (for the cover)</label><input id="b-isbn" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+      <div class="pf"><label for="b-blurb">Blurb</label><textarea id="b-blurb" maxlength="1500"></textarea></div>
+      <div class="pf"><label for="b-event">Activity</label><input id="b-event" maxlength="500" autocomplete="off"></div>
+      <div class="pf"><label for="b-spark">The spark</label><textarea id="b-spark" maxlength="1500"></textarea></div>
+      <p class="err" id="b-err" role="alert"></p>
+      <div class="row"><button type="button" id="b-cancel">Cancel</button>${!isNew ? '<button type="button" id="b-hide">Hide</button>' : ""}${b && b.edited ? '<button type="button" id="b-undo">Undo edits</button>' : ""}<button type="submit" class="btn">Save</button></div></form>`;
+    const $b = id => document.getElementById(id);
+    if (b) { $b("b-title").value = b.title || ""; $b("b-author").value = b.author || ""; $b("b-country").value = b.country || ""; $b("b-month").value = bookMonth(b);
+      $b("b-isbn").value = b.isbn || ""; $b("b-blurb").value = b.blurb || ""; $b("b-event").value = b.event || ""; $b("b-spark").value = b.spark || ""; }
+    const key = b ? b._key : "";
+    const collect = hidden => {
+      const month = $b("b-month").value;
+      const date = b && b.date && b.date.slice(0, 7) === month ? b.date : month;
+      return { title: $b("b-title").value.trim(), author: $b("b-author").value.trim(), country: $b("b-country").value.trim(), date,
+        isbn: $b("b-isbn").value.trim(), blurb: $b("b-blurb").value.trim(), event: $b("b-event").value.trim(), spark: $b("b-spark").value.trim(), hidden: !!hidden };
+    };
+    async function save(hidden) {
+      const f = collect(hidden), err = $b("b-err"); err.textContent = "";
+      if (!f.title || !f.country) { err.textContent = "A title and a country are needed."; return; }
+      if (!b && BOOKS_RAW.some(x => x._key === VC_SLUG(f.title))) { err.textContent = "A book with that title is already in the list."; return; }
+      if (isDemo()) {
+        if (b) Object.assign(b, f, { edited: true }); else BOOKS_RAW.push(Object.assign(f, { fromSheet: true, _key: VC_SLUG(f.title), colors: ["#262b66", "#ded6c6"] }));
+        if (hidden) BOOKS_RAW.splice(BOOKS_RAW.indexOf(b), 1);
+        dlg.close(); toast("Demo only. Nothing is saved."); renderBooks(); return;
+      }
+      let j; try { j = await (await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(Object.assign({ action: "savebook", id: MEMBER_ID, key }, f)) })).json(); } catch (e) { j = { ok: false, error: "server" }; }
+      if (j && j.ok) { dlg.close(); await syncBooks(); }
+      else err.textContent = ERRORS[(j && j.error) || "server"] || ERRORS.server;
+    }
+    $b("b-form").addEventListener("submit", ev => { ev.preventDefault(); save(false); });
+    $b("b-cancel").addEventListener("click", () => dlg.close());
+    if ($b("b-hide")) $b("b-hide").addEventListener("click", () => save(true));
+    if ($b("b-undo")) $b("b-undo").addEventListener("click", async () => { dlg.close(); await removeBookRow(key); });
+    dlg.showModal();
+  }
+
+  /* ---- Add to Home Screen hint (iPhone Safari only) ---- */
+  function homeScreenHint() {
+    try {
+      if (!/iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.standalone || localStorage.getItem("vc_a2hs")) return null;
+    } catch (e) { return null; }
+    const d = document.createElement("div"); d.className = "a2hs";
+    const p = document.createElement("p");
+    p.innerHTML = "<b>Keep your passport on your Home Screen.</b> Tap the Share button, then “Add to Home Screen”.";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Got it";
+    b.addEventListener("click", () => { d.remove(); try { localStorage.setItem("vc_a2hs", "1"); } catch (e) {} });
+    d.append(p, b); return d;
+  }
+
+  /* Confirmed picks (from the Sheet) join the book list as upcoming books, unless books.js already has that month */
+  async function mergeFeed() {
+    let picks = [];
+    if (MEMBER_ID.startsWith("demo")) picks = DEMO_PITCHES.filter(p => p.status === "confirmed");
+    else if (ENDPOINT) {
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
+        const j = await (await fetch(ENDPOINT + "?action=confirmed", { signal: ctl.signal })).json();
+        clearTimeout(t); if (j && j.ok) picks = j.picks;
+      } catch (e) {}
+    }
+    for (let i = BOOKS.length - 1; i >= 0; i--) if (BOOKS[i].confirmed) BOOKS.splice(i, 1);
+    const have = new Set(BOOKS.map(monthKey));
+    picks.forEach(p => {
+      if (!p.month || have.has(p.month)) return;
+      BOOKS.push({ title: p.title, author: p.author, country: p.country, isbn: p.isbn || "", date: p.month + "-15", blurb: "", spark: p.spark,
+        event: [p.activity, p.location ? `(${p.location})` : ""].filter(Boolean).join(" "), colors: ["#262b66", "#ded6c6"], confirmed: true });
+      have.add(p.month);
+    });
+    BOOKS.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  async function startApp(member) {
+    MEMBER = member;
+    await mergeFeed();
+    if (!MEMBER_ID.startsWith("demo")) { try { localStorage.setItem("vc_pass", MEMBER_ID); } catch (e) {} }
+    $("#tabbar").hidden = false;
+    document.querySelector('#tabbar [data-tab="org"]').hidden = member.role !== "organizer";
+    document.querySelector('#tabbar [data-tab="books"]').hidden = member.role !== "organizer";
+    buildPitch();
+    render(member);
+    showTab(location.hash === "#books" && member.role === "organizer" ? "books" : "passport");
+  }
+
+  loadMember().then(startApp).catch(e => showMessage(e.message));
 </script>
 </body>
 </html>
