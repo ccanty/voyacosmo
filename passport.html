@@ -115,7 +115,9 @@
   @keyframes thud { 25% { transform: translateY(3px); } 55% { transform: translateY(-1px); } 100% { transform: none; } }
 
   /* ---------- Streak badge (ID page) ---------- */
-  .ident .top .streak { display: inline-flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 1.05rem; color: #a4502b; letter-spacing: 0; text-transform: none; }
+  .ident .top .streak { all: unset; cursor: pointer; padding: 4px 10px; margin: -4px -10px -4px 0; border-radius: 999px; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 5px; font-family: var(--serif); font-size: 1.05rem; color: #a4502b; letter-spacing: 0; text-transform: none; }
+  .ident .top .streak:active, .ident .top .streak:hover { border-color: var(--rule); background: rgba(255,253,246,.5); }
+  .ident .top .streak:focus-visible { outline: 3px solid #27358f; }
   .ident .top .streak svg { width: 18px; height: 22px; display: block; }
   .ident .top .streak.cold { color: var(--label); }
   .ident .top .streak.cold svg path { fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -124,18 +126,37 @@
   /* ---------- Visa booklet: one year per page, page-turn between them ---------- */
   .booklet { position: relative; perspective: 1800px; touch-action: pan-y; }
   .booklet .page.visas { margin-bottom: 0; }
-  .booklet .turning { position: absolute; top: 0; left: 0; right: 0; z-index: 3; transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
-  .booklet .turning::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(40,25,5,0), rgba(40,25,5,.35)); opacity: 0; animation: shade .6s ease-in forwards; }
-  .booklet .turning.fwd { animation: turnFwd .6s cubic-bezier(.45,.05,.35,1) forwards; }
-  .booklet .turning.back { animation: turnBack .6s cubic-bezier(.45,.05,.35,1) forwards; }
-  .booklet .turning.back::after { animation-direction: reverse; }
+  /* The turning sheet: front = a visa page, back = blank paper, so the whole turn is visible both ways */
+  .booklet .sheet { position: absolute; top: 0; left: 0; right: 0; z-index: 3; transform-origin: left center; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; pointer-events: none; }
+  .booklet .sheet > .page { margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .booklet .sheet > .backside { position: absolute; inset: 0; border-radius: 14px 6px 6px 14px; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: repeating-linear-gradient(65deg, rgba(150,90,60,.04) 0 1px, transparent 1px 9px), linear-gradient(270deg, rgba(60,40,10,.25), rgba(60,40,10,0) 30%), var(--page);
+    box-shadow: inset 0 0 0 1px var(--page-edge), 0 14px 34px rgba(0,0,0,.45); }
+  .booklet .sheet > .shade { position: absolute; inset: 0; border-radius: 6px 14px 14px 6px; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(90deg, rgba(40,25,5,0), rgba(40,25,5,.32)); opacity: 0; }
+  .booklet .sheet.fwd { animation: turnFwd .75s cubic-bezier(.35,.1,.3,1) forwards; }
+  .booklet .sheet.back { animation: turnBack .75s cubic-bezier(.35,.1,.3,1) forwards; }
+  .booklet .sheet.fwd > .shade { animation: shade .75s ease-in forwards; }
+  .booklet .sheet.back > .shade { opacity: 1; animation: unshade .75s ease-out forwards; }
   @keyframes turnFwd { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
   @keyframes turnBack { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
   @keyframes shade { to { opacity: 1; } }
+  @keyframes unshade { to { opacity: 0; } }
+  /* Dog-eared corner: hints that the page turns, and turns it when tapped */
+  .visas.eared { border-top-right-radius: 0; }
+  .visas.eared .top { padding-right: 34px; }
+  .visas .dogear { all: unset; cursor: pointer; position: absolute; right: 0; top: 0; width: 46px; height: 46px; z-index: 2;
+    background: linear-gradient(225deg, var(--night) 0 49%, transparent 50%), linear-gradient(45deg, #f4efe2 0, #d6ccb2 48%, transparent 50%);
+    filter: drop-shadow(-3px 3px 3px rgba(60,40,10,.25)); transform-origin: top right; }
+  .visas .dogear:focus-visible { outline: 3px solid #27358f; outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .visas .dogear.hint { animation: peel 1.6s .8s ease-in-out 2; }
+  }
+  @keyframes peel { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.35); } }
   .visas.quiet .cell svg.stamp:not(.press) { animation: none !important; }
   .visas .yrnav { display: flex; align-items: center; gap: 4px; }
-  .visas .yrnav button { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--pen); font-size: 1.2rem; line-height: 1; }
-  .visas .yrnav button:disabled { opacity: .25; cursor: default; }
+  .visas .yrnav { gap: 8px; }
+  .visas .yrnav button { all: unset; cursor: pointer; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--pen); font-size: 1.75rem; line-height: 1; padding-bottom: 3px; box-sizing: border-box; border: 1.5px solid rgba(42,37,64,.35); background: rgba(255,253,246,.55); }
+  .visas .yrnav button:disabled { opacity: .2; cursor: default; }
   .visas .yrnav button:not(:disabled):active { background: rgba(42,37,64,.1); }
   .visas .yrnav button:focus-visible { outline: 3px solid #27358f; }
   .visas .folio { text-align: center; margin: 14px 0 0; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--label); }
@@ -477,15 +498,32 @@
     for (; j >= 0 && stamped.has(monthKey(past[j])); j--) n++;
     return n;
   }
-  function streakBadge(n) {
-    const w = document.createElement("span"); w.className = "streak" + (n ? "" : " cold");
-    w.setAttribute("aria-label", n ? `${n} book streak` : "No streak yet");
-    w.title = n ? `${n} book${n === 1 ? "" : "s"} in a row` : "Stamp this month's book to start a streak";
+  function streakBadge(n, pending) {
+    const w = document.createElement("button"); w.type = "button"; w.className = "streak" + (n ? "" : " cold");
+    w.addEventListener("click", () => explainStreak(n, pending));
+    w.setAttribute("aria-label", (n ? `${n} book streak` : "No streak yet") + ". What's this?");
     w.innerHTML = "<svg viewBox='0 0 20 24' aria-hidden='true'><path fill='#c4602d' d='M10 1c.6 3.6-1.4 5.7-3.3 7.8C4.9 10.8 3 12.9 3 16a7 7 0 0 0 14 0c0-3.2-1.6-5.4-3-7 .1 1.9-.5 3.3-1.8 4 .4-4.7-1.3-9-2.2-12z'/><path fill='#f0b25c' d='M10 23a3.6 3.6 0 0 1-3.6-3.6c0-2.2 1.9-3.5 2.7-5.6 1.7 1.3 4.5 3.2 4.5 5.6A3.6 3.6 0 0 1 10 23z'/></svg>";
     const b = document.createElement("b"); b.textContent = n; b.style.fontWeight = "400";
     const sm = document.createElement("small"); sm.textContent = n === 1 ? "book" : "books";
     w.append(b, sm);
     return w;
+  }
+
+  function explainStreak(n, pending) {
+    const body = $("#dlg-body");
+    body.innerHTML = "<p class='label'>Your streak</p><h3 id='dlg-title'></h3><p></p><p></p><p class='now'></p>";
+    const ps = body.querySelectorAll("p");
+    body.querySelector("h3").textContent = n ? `${n} book${n === 1 ? "" : "s"} in a row` : "No streak yet";
+    ps[1].textContent = "Your streak counts the club books you've stamped in a row, up to this month's book. Every new book you stamp adds one.";
+    ps[2].textContent = "A book read over several months counts once, so a long read never breaks it. Miss a book and the streak starts over.";
+    ps[3].textContent = pending
+      ? `${pending.title} isn't stamped yet. Stamp it before the next book starts to keep your streak going.`
+      : (n ? "You're all caught up. Stamp next month's book to add to it." : "Stamp this month's book to start one.");
+    ps[3].style.fontWeight = "600";
+    const x = Object.assign(document.createElement("button"), { type: "button", textContent: "Got it" });
+    x.addEventListener("click", () => dlg.close());
+    body.append(x);
+    dlg.showModal();
   }
 
   function render(member, justStamped) {
@@ -503,7 +541,8 @@
 
     const ident = document.createElement("section"); ident.className = "page ident";
     ident.innerHTML = "<div class='top'><p class='label'>Voyacosmo Book Club</p></div><p class='label'>Name</p><h1></h1><div class='fields'></div>";
-    ident.querySelector(".top").append(streakBadge(streakCount(stamped, NOW)));
+    const past = BOOKS.filter(b => monthKey(b) <= NOW), cur = past[past.length - 1];
+    ident.querySelector(".top").append(streakBadge(streakCount(stamped, NOW), cur && !stamped.has(monthKey(cur)) ? cur : null));
     ident.querySelector("h1").textContent = member.name || "Explorer";
     ident.querySelector(".fields").append(
       field("Stamps", mine.length),
@@ -580,6 +619,13 @@
         cell.append(btn); grid.append(cell);
       });
       sec.append(grid);
+      if (at < years.length - 1) {
+        sec.classList.add("eared");
+        const ear = document.createElement("button"); ear.type = "button"; ear.className = "dogear" + (quiet ? "" : " hint");
+        ear.setAttribute("aria-label", `Turn to ${years[at + 1]}`);
+        ear.addEventListener("click", () => turnTo(at + 1));
+        sec.append(ear);
+      }
       if (years.length > 1) {
         const f = document.createElement("p"); f.className = "folio";
         f.textContent = `Page ${at + 1} of ${years.length}`;
@@ -604,23 +650,27 @@
       const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduce) { oldPage.replaceWith(newPage); return; }
       busy = true;
+      const sheet = document.createElement("div"); sheet.className = "sheet " + (fwd ? "fwd" : "back");
+      const backside = document.createElement("div"); backside.className = "backside";
+      const shade = document.createElement("div"); shade.className = "shade";
+      oldPage.classList.add("quiet");
+      const done = () => {
+        if (!sheet.isConnected) return;
+        if (fwd) { sheet.remove(); }
+        else { oldPage.replaceWith(newPage); sheet.remove(); }
+        busy = false;
+      };
       if (fwd) {
-        /* old page sits on top and turns away, revealing the new one underneath */
-        oldPage.classList.add("turning", "fwd", "quiet");
-        book.prepend(newPage);
-        oldPage.addEventListener("animationend", e => { if (e.target !== oldPage) return; oldPage.remove(); busy = false; }, { once: false });
+        /* the current page lifts off the spine and turns away, revealing the older year underneath */
+        oldPage.replaceWith(newPage);
+        sheet.append(oldPage, backside, shade);
       } else {
-        /* new page swings back in from the left, over the old one */
-        oldPage.classList.add("quiet");
-        newPage.classList.add("turning", "back");
-        oldPage.style.visibility = "visible";
-        book.append(newPage);
-        newPage.addEventListener("animationend", e => {
-          if (e.target !== newPage) return;
-          newPage.classList.remove("turning", "back"); oldPage.remove(); busy = false;
-        });
+        /* the newer page swings back over from the left, blank side first */
+        sheet.append(newPage, backside, shade);
       }
-      setTimeout(() => { busy = false; }, 900);  /* safety net */
+      book.append(sheet);
+      sheet.addEventListener("animationend", e => { if (e.target === sheet) done(); });
+      setTimeout(done, 1000);  /* safety net */
       if (navigator.vibrate) navigator.vibrate(8);
     }
     /* swipe left = older year, swipe right = newer year */
