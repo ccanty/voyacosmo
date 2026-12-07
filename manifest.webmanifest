@@ -1,0 +1,12 @@
+{
+  "name": "Voyacosmo Book Club",
+  "short_name": "Voyacosmo",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14173a",
+  "theme_color": "#14173a",
+  "icons": [
+    { "src": "/apple-touch-icon.png?v=2", "sizes": "180x180", "type": "image/png" },
+    { "src": "/app-icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}
