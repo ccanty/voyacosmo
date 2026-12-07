@@ -8,6 +8,7 @@
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Voyacosmo">
 <meta name="theme-color" content="#14173a">
 <title>Voyacosmo Book Club</title>
@@ -41,7 +42,9 @@
   #tabbar a.tab-home { flex: 0 0 48px; }
   #tabbar a[hidden] { display: none; }
   #tabbar a[aria-current="page"] { color: var(--star); background: rgba(240,178,92,.12); }
-  body { margin: 0; background: var(--night); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  /* iOS Home Screen app: solid strip under the status bar so the system's top blur has nothing busy to smear */
+  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--night); z-index: 1000; pointer-events: none; }
+  body { margin: 0; padding-top: env(safe-area-inset-top); background: var(--night); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   :focus-visible { outline: 3px solid var(--star); outline-offset: 3px; border-radius: 4px; }
 
