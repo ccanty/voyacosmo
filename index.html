@@ -62,9 +62,17 @@
   header.site { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; padding: 18px 28px; }
   .logo { --s: 104px; display: inline-block; position: relative; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; background: #14173a; box-shadow: 0 0 0 2px rgba(240,178,92,.3), 0 8px 22px rgba(0,0,0,.4); }
   .logo img { position: absolute; width: calc(var(--s) * 1.2065); max-width: none; left: calc(var(--s) * -0.1027); top: calc(var(--s) * -0.0992); }
-  nav.main ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
-  nav.main a { text-decoration: none; color: var(--muted); font-weight: 500; padding: 6px 0; border-bottom: 2px solid transparent; }
-  nav.main a:hover { color: var(--ink); border-bottom-color: var(--star); }
+  nav.main { min-width: 0; }
+  header.site .logo { flex-shrink: 0; }
+  nav.main ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 4px; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
+  nav.main ul::-webkit-scrollbar { display: none; }
+  nav.main a { display: block; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .92rem; letter-spacing: .01em; padding: 8px 16px; border-radius: 999px; white-space: nowrap; transition: color .15s, background .15s; }
+  nav.main a:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+  nav.main a[aria-current="page"] { color: var(--star); background: rgba(240,178,92,.14); }
+  @media (max-width: 760px) {
+    header.site { flex-wrap: nowrap; gap: 14px; padding: 14px 18px; }
+    nav.main a { font-size: .82rem; padding: 7px 9px; }
+  }
 
   .hero { max-width: 1200px; margin: 0 auto; padding: 24px 28px 28px; }
   .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 6.4vw, 5rem); line-height: 1.04; letter-spacing: -.015em; margin: 0 0 22px; max-width: 18ch; }
@@ -189,7 +197,7 @@
     .dlg .cover-btn { width: 150px; }
     .btn.ghost { margin: 10px 0 0; }
     .voyage-controls { position: static; padding: 0 28px; }
-    .logo { --s: 80px; }
+    .logo { --s: 64px; }
     .map .lbl { font-size: 30px; }
     .now-reading { max-width: none; }
     .stats-row { gap: 28px; }
@@ -211,10 +219,11 @@
     </a>
     <nav class="main" aria-label="Main">
       <ul>
-        <li><a href="#schedule">What's next</a></li>
-        <li><a href="#countries">Where we've been</a></li>
+        <li><a href="#top" aria-current="page">Home</a></li>
+        <li><a href="#schedule">Up next</a></li>
+        <li><a href="#countries">Map</a></li>
         <li><a href="archive.html">Archive</a></li>
-        <li id="navPass" hidden><a href="passport.html">My passport</a></li>
+        <li id="navPass" hidden><a href="passport.html">Passport</a></li>
       </ul>
     </nav>
   </header>
@@ -235,13 +244,13 @@
     </div>
 
     <section class="block" id="schedule">
-      <h2>What's next</h2>
+      <h2>Up next</h2>
       <p class="sub">Every month, a new country. This month's pick and what's coming up, with the spark behind each one.</p>
       <div id="scheduleList"></div>
     </section>
 
     <section class="block" id="countries">
-      <h2>Where we've been</h2>
+      <h2>Map</h2>
       <p class="sub">Colored countries are ones we've read from. Select a country to see its books.</p>
       <div class="tabs year-tabs" id="yearTabs"></div>
       <p class="map-note" id="mapNote"></p>
