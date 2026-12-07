@@ -1,6 +1,7 @@
 /* Layers the Sheet's book edits and confirmed picks on top of books.js (BOOKS_RAW).
    Runs before each page draws. Uses the last copy it saved so pages never wait on the network,
-   then fetches a fresh copy and reloads once if anything changed. Does nothing if config.js has no URL. */
+   then fetches a fresh copy. If anything changed, a page that defines window.VC_ONFEED redraws in
+   place; other pages reload once. Does nothing if config.js has no URL. */
 (function () {
   const KEY = "vc_feed", slug = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   window.VC_SLUG = slug;
@@ -35,6 +36,8 @@
     });
     window.VC_FEED = feed;
   }
+  /* books.js as written, so a fresh feed is applied to the original list, not on top of the old feed */
+  const ORIGINAL = BOOKS_RAW.map(b => Object.assign({}, b));
   let cached = null;
   try { cached = localStorage.getItem(KEY); apply(JSON.parse(cached)); } catch (e) {}
   if (typeof PASSPORT_ENDPOINT === "undefined" || !PASSPORT_ENDPOINT || /^demo/.test(new URLSearchParams(location.search).get("id") || "")) return;
@@ -45,7 +48,11 @@
     const fresh = JSON.stringify({ ok: true, books: j.books, picks: j.picks });
     if (fresh === cached) return;
     try { localStorage.setItem(KEY, fresh); } catch (e) { return; }
-    location.reload();
+    BOOKS_RAW.length = 0;
+    ORIGINAL.forEach(b => BOOKS_RAW.push(Object.assign({}, b)));
+    apply(JSON.parse(fresh));
+    const redraw = () => { if (typeof window.VC_ONFEED === "function") { try { window.VC_ONFEED(); return; } catch (e) {} } location.reload(); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", redraw); else redraw();
   }).catch(() => {});
   window.VC_REFRESH = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
 })();

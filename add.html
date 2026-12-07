@@ -436,7 +436,9 @@ function readForm(){
   const ym=$("date").value,od=(cur&&cur.o.date)||"",ey=$("enddate").value;
   if(ey&&!ym)throw Error("Add the month you started before a “read through” month.");
   if(ey&&ey<ym)throw Error("“Read through” must be after the start month.");
-  return Object.assign({},cur?cur.o:{},{title:t,author:a,country:c,isbn:$("isbn").value.replace(/\D/g,""),anchor:pt.map(x=>+x.toFixed(2)),date:ym?(od.startsWith(ym)?od:ym+"-15"):"",endDate:ey&&ey>ym?ey+"-15":"",blurb:$("blurb").value.trim(),colors:[$("c1").value,$("c2").value]});
+  const isbn=$("isbn").value.replace(/\D/g,""),base=Object.assign({},cur?cur.o:{});
+  if(base.isbn!==isbn)delete base.coverId;   // a saved cover number belongs to the old ISBN
+  return Object.assign(base,{title:t,author:a,country:c,isbn:$("isbn").value.replace(/\D/g,""),anchor:pt.map(x=>+x.toFixed(2)),date:ym?(od.startsWith(ym)?od:ym+"-15"):"",endDate:ey&&ey>ym?ey+"-15":"",blurb:$("blurb").value.trim(),colors:[$("c1").value,$("c2").value]});
 }
 async function save(){
   const b=$("save");b.disabled=true;

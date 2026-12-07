@@ -112,6 +112,7 @@
 <script src="config.js"></script>
 <script src="books.js"></script>
 <script src="feed.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 <script>
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const $ = s => document.querySelector(s);
@@ -174,6 +175,8 @@
     return row;
   }
 
+  function render() {
+  $("#years").innerHTML = ""; $("#jump").innerHTML = "";
   const groups = {};
   BOOKS_RAW.forEach(b => { const y = b.date ? b.date.slice(0, 4) : "undated"; (groups[y] = groups[y] || []).push(b); });
   const keys = Object.keys(groups).filter(k => k !== "undated").sort().reverse();
@@ -194,8 +197,11 @@
     const c = document.createElement("span"); c.textContent = list.length; a.append(c);
     $("#jump").append(a);
   });
-  try { const pid = localStorage.getItem("vc_pass"); if (pid) { const li = $("#navPass"); li.querySelector("a").href = "passport.html?id=" + encodeURIComponent(pid); li.hidden = false; } } catch (e) {}
   document.title = `Archive (${BOOKS_RAW.length} books) | Voyacosmo Book Club`;
+  }
+  render();
+  window.VC_ONFEED = render;   /* fresh edits from the Sheet redraw in place, no reload */
+  try { const pid = localStorage.getItem("vc_pass"); if (pid) { const li = $("#navPass"); li.querySelector("a").href = "passport.html?id=" + encodeURIComponent(pid); li.hidden = false; } } catch (e) {}
 </script>
 </body>
 </html>

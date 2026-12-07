@@ -288,16 +288,18 @@
 <script src="config.js"></script>
 <script src="books.js"></script>
 <script src="feed.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 <script>
   /* The book list lives in books.js (BOOKS_RAW). */
 
   /* Sorted so the map route and carousel follow actual reading order; undated books go last. */
-  const BOOKS = [...BOOKS_RAW].sort((a, b) => {
+  const sortBooks = () => [...BOOKS_RAW].sort((a, b) => {
     if (!a.date && !b.date) return 0;
     if (!a.date) return 1;
     if (!b.date) return -1;
     return new Date(a.date) - new Date(b.date);
   });
+  let BOOKS = sortBooks();
 
   /* Months as numbers (year*12+month). A book runs from its date's month through endDate's month. */
   const mIdx = s => { const d = new Date(s); return d.getFullYear() * 12 + d.getMonth(); };
@@ -319,7 +321,8 @@
   let voyagePos = 0, halfWidth = 0;
 
   /* Year picker: which books/countries show on the map. "all" shows everything. */
-  const YEARS = [...new Set(BOOKS.filter(b => b.date).map(b => new Date(b.date).getFullYear()))].sort();
+  const readYears = () => [...new Set(BOOKS.filter(b => b.date).map(b => new Date(b.date).getFullYear()))].sort();
+  let YEARS = readYears();
   let selectedYear = YEARS.length ? YEARS[YEARS.length - 1] : "all";
   const yearBooks = () => selectedYear === "all" ? BOOKS : BOOKS.filter(b => b.date && new Date(b.date).getFullYear() === selectedYear);
   let COUNTRIES = [...new Set(yearBooks().map(b => b.country))];
@@ -328,7 +331,7 @@
   /* One color per reading year. A country takes the color of the year we first read from it. */
   const YEAR_COLORS = ["#f0b25c", "#5fd1c8", "#e48fd0", "#a6d96a", "#8fa8ff", "#ff8a7a"];
   const yearColor = y => YEAR_COLORS[Math.max(0, YEARS.indexOf(y)) % YEAR_COLORS.length];
-  const ALL_COUNTRIES = new Set(BOOKS.map(b => b.country));
+  let ALL_COUNTRIES = new Set(BOOKS.map(b => b.country));
   const firstYear = c => {
     const ys = BOOKS.filter(b => b.country === c && b.date).map(b => new Date(b.date).getFullYear());
     return ys.length ? Math.min(...ys) : null;
@@ -446,7 +449,7 @@
      (usually the capital). Staying in the same country adds nothing. Undated books have no place in
      the order, so they are left out. A leg counts toward the year of the book it arrives at. */
   const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const LEGS = (() => {
+  const buildLegs = () => {
     const dated = BOOKS.filter(b => b.date && b.anchor), legs = [];
     for (let i = 1; i < dated.length; i++) {
       const p = dated[i - 1], b = dated[i];
@@ -455,12 +458,13 @@
       legs.push({ from: p.country, to: b.country, km: haversineKm(p.anchor, b.anchor), year: d.getFullYear(), label: `${MON[d.getMonth()]} ${d.getFullYear()}` });
     }
     return legs;
-  })();
+  };
+  let LEGS = buildLegs();
   const viewLegs = () => selectedYear === "all" ? LEGS : LEGS.filter(l => l.year === selectedYear);
   let kmOpen = false;
-  function animateCount(el, target) {
+  function animateCount(el, target, quiet) {
     if (!el) return;
-    if (!target) { el.textContent = "0"; return; }
+    if (!target || quiet) { el.textContent = "0"; return; }
     const dur = 900, start = performance.now();
     (function step(t) {
       const p = Math.min(1, (t - start) / dur);
@@ -468,15 +472,15 @@
       if (p < 1) requestAnimationFrame(step);
     })(start);
   }
-  function renderStats() {
+  function renderStats(quiet) {
     const row = $("#statsRow");
     const legs = viewLegs();
     const km = legs.reduce((t, l) => t + l.km, 0);
     const suffix = selectedYear === "all" ? "" : ` in ${selectedYear}`;
     row.innerHTML = `<div class="stat"><span class="stat-num" id="statKm">0</span><span class="stat-label">km traveled${suffix}</span></div>
       <div class="stat"><span class="stat-num" id="statCountries">0</span><span class="stat-label">${COUNTRIES.length === 1 ? "country" : "countries"} visited${suffix}</span></div>`;
-    animateCount($("#statKm"), Math.round(km));
-    animateCount($("#statCountries"), COUNTRIES.length);
+    animateCount($("#statKm"), Math.round(km), quiet);
+    animateCount($("#statCountries"), COUNTRIES.length, quiet);
 
     const help = $("#kmHelp");
     help.innerHTML = "";
@@ -819,6 +823,16 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadMap); else loadMap();
   renderNowReading(); renderStats(); renderSchedule();
   setInterval(renderNowReading, 3600000);
+
+  /* Fresh book edits or picks from the Sheet (feed.js): redraw in place instead of reloading the page */
+  window.VC_ONFEED = () => {
+    BOOKS = sortBooks(); YEARS = readYears(); ALL_COUNTRIES = new Set(BOOKS.map(b => b.country)); LEGS = buildLegs();
+    if (selectedYear !== "all" && !YEARS.includes(selectedYear)) selectedYear = YEARS.length ? YEARS[YEARS.length - 1] : "all";
+    COUNTRIES = [...new Set(yearBooks().map(b => b.country))];
+    if (!COUNTRIES.includes(selected)) selected = COUNTRIES[0];
+    buildTrack(); renderYearTabs(); renderTabs(); renderPanel(); renderMapNote(); updateMapYear();
+    renderNowReading(); renderStats(true); renderSchedule();
+  };
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buildTrack, 250); });
 </script>
 <script>
