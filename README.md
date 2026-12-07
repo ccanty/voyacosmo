@@ -10,8 +10,8 @@ It's a plain static site (HTML, CSS and JavaScript, no build step) hosted free o
 | --- | --- |
 | `index.html` | Home page: this month's pick, cover carousel, Up next, the world map with year picker and km traveled |
 | `archive.html` | Every book we've read, grouped by year |
-| `passport.html` | Member app (personal link `passport.html?id=…`): passport stamps, Submit Idea, and for organizers Pitches and Books |
-| `add.html` | Phone-friendly manager for adding/editing books and site appearance (needs a GitHub token saved on the device) |
+| `passport.html` | Member app (each member gets a personal link): passport stamps, Submit Idea, and for organizers Pitches and Books |
+| `add.html` | Phone-friendly manager for adding/editing books and site appearance (organizers only) |
 | `suggest.html` | Older public suggestion form; to be retired in favor of the member app |
 
 ## Data and scripts
@@ -21,7 +21,7 @@ It's a plain static site (HTML, CSS and JavaScript, no build step) hosted free o
 | `books.js` | The book list (`BOOKS_RAW`). The comment at the top explains every field |
 | `feed.js` | Layers book edits and confirmed picks from the Google Sheet on top of `books.js` |
 | `config.js` | The Google Apps Script web app URL the member app talks to |
-| `apps-script/passports.gs` | Backend for the member app. Lives in the "Voyacosmo Passports" Google Sheet (Extensions → Apps Script) |
+| `apps-script/passports.gs` | Backend for the member app. Runs as a Google Apps Script attached to a private Google Sheet |
 | `sw.js` | Service worker: keeps a copy of the site on the device so it opens fast and works offline |
 | `manifest.webmanifest`, `app-icon.png`, `apple-touch-icon.png` | Home Screen app settings and icons |
 | `logo.webp`, `favicon.png` | Site logo and browser icon |
@@ -55,4 +55,4 @@ Separate entries with a comma. "This month's pick" updates on its own based on t
 - **Covers** come from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers). If a book has no cover, a designed placeholder shows instead.
 - **Map** uses D3 and world-atlas from jsDelivr.
 - **Seeing a change:** pages check for a newer version on every visit, so edits show right away when online. If something looks stuck, close and reopen the page. To throw away every saved copy on every device, bump `VERSION` at the top of `sw.js`.
-- **Never commit** the GitHub token or member passport links. The token lives only on the phone, and member links live in the Google Sheet.
+- **Never commit** passwords, tokens or members' personal links. They belong on your device or in the private Google Sheet, not in this public repo.
