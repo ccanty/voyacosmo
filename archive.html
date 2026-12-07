@@ -128,12 +128,22 @@
     box.append(img);
   }
 
+  /* "March", "January – April", or "December 2025 – February 2026" for a book with an endDate */
+  function spanLabel(b) {
+    const s = new Date(b.date), e = new Date(b.endDate || b.date);
+    const sm = s.getUTCFullYear() * 12 + s.getUTCMonth(), em = e.getUTCFullYear() * 12 + e.getUTCMonth();
+    if (em <= sm) return MONTHS[s.getUTCMonth()];
+    return s.getUTCFullYear() === e.getUTCFullYear()
+      ? `${MONTHS[s.getUTCMonth()]} \u2013 ${MONTHS[e.getUTCMonth()]}`
+      : `${MONTHS[s.getUTCMonth()]} ${s.getUTCFullYear()} \u2013 ${MONTHS[e.getUTCMonth()]} ${e.getUTCFullYear()}`;
+  }
+
   function bookRow(b) {
     const row = document.createElement("article"); row.className = "book";
     const cover = document.createElement("div"); cover.className = "cover"; fillCover(cover, b);
     const txt = document.createElement("div");
     const when = document.createElement("p"); when.className = "when";
-    when.textContent = [b.date ? MONTHS[new Date(b.date).getUTCMonth()] : "", b.country].filter(Boolean).join(" · ");
+    when.textContent = [b.date ? spanLabel(b) : "", b.country].filter(Boolean).join(" · ");
     const h = document.createElement("h3"); h.textContent = b.title;
     const by = document.createElement("p"); by.className = "by"; by.textContent = b.author;
     txt.append(when, h, by);

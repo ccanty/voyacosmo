@@ -13,6 +13,8 @@
               picker on the map (a book with no date only shows under "All years")
               and the "This month's pick" hero card, which auto-picks whichever
               book's date falls in the current month.
+     endDate: optional "YYYY-MM-DD" for a book read over several months. The book
+              then counts as the pick for every month from date through endDate.
      event:   optional. What the club is doing for that book, e.g. "Dinner at a Japanese restaurant".
      spark:   optional. One line on why we picked it / the inspiration behind it.
      --------------------------------------------------------------- */
@@ -24,6 +26,7 @@
       isbn: "9780374528379",
       anchor: [37.62, 55.75],
       date: "2025-01-20",
+      endDate: "2025-02-15",
       blurb: "Three brothers, one murdered father, and a long argument about faith, doubt and responsibility.",
       colors: ["#5b2a2f", "#f3d9b1"]
     },
@@ -92,7 +95,8 @@
       country: "Russia",
       isbn: "9781533655561",
       anchor: [37.62, 55.75],
-      date: "2026-02-15",
+      date: "2026-01-15",
+      endDate: "2026-04-15",
       blurb: "Napoleon's invasion of Russia, and the loves and reckonings of three families caught up in it.",
       colors: ["#5c1f1f", "#e8c9a0"]
     },

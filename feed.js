@@ -22,7 +22,11 @@
       }
     }
     Object.keys(edits).forEach(k => { const r = edits[k]; BOOKS_RAW.push({ title: r.title, author: r.author, country: r.country, isbn: r.isbn, date: r.date || "", blurb: r.blurb, event: r.event, spark: r.spark, colors: ["#262b66", "#ded6c6"], fromSheet: true, _key: k }); });
-    const have = new Set(BOOKS_RAW.filter(b => b.date).map(b => b.date.slice(0, 7)));
+    const have = new Set();
+    BOOKS_RAW.filter(b => b.date).forEach(b => {   // every month a book covers, endDate included
+      const [y, m] = b.date.slice(0, 7).split("-").map(Number), end = (b.endDate || b.date).slice(0, 7);
+      for (let i = 0; i < 36; i++) { const k = `${y + Math.floor((m - 1 + i) / 12)}-${String((m - 1 + i) % 12 + 1).padStart(2, "0")}`; if (k > end && i) break; have.add(k); }
+    });
     (feed.picks || []).forEach(p => {
       if (!p.month || have.has(p.month)) return;
       BOOKS_RAW.push({ title: p.title, author: p.author, country: p.country, isbn: p.isbn || "", date: p.month + "-15", blurb: "", spark: p.spark,

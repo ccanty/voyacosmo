@@ -114,6 +114,7 @@ summary{padding:10px 0;color:var(--gold);cursor:pointer}
   <datalist id="clist"></datalist>
   <div id="sug"></div>
   <label>Month read (optional) · <a href="#" onclick="$('date').value='';return false" style="text-transform:none;letter-spacing:0">clear</a></label><input id="date" type="month">
+  <label>Read through (optional, for books over several months) · <a href="#" onclick="$('enddate').value='';return false" style="text-transform:none;letter-spacing:0">clear</a></label><input id="enddate" type="month">
   <label>Blurb</label><textarea id="blurb" rows="3" placeholder="One spoiler-free sentence"></textarea>
   <details id="det"><summary>Map point &amp; cover colors</summary>
     <label>Map point (longitude, latitude)</label><input id="pt" placeholder="12.50, 41.90">
@@ -201,7 +202,7 @@ function rebuild(){
   books.forEach(b=>{if(b.country&&b.anchor&&!known[b.country])known[b.country]=b.anchor.join(", ")});
 }
 function ser(o){
-  const ord=["title","author","country","isbn","anchor","date","blurb","colors"];
+  const ord=["title","author","country","isbn","anchor","date","endDate","blurb","colors"];
   const keys=ord.filter(k=>o[k]!=null&&o[k]!=="").concat(Object.keys(o).filter(k=>!ord.includes(k)));
   const f=(k,v)=>k=="anchor"?"["+v.join(", ")+"]":k=="colors"?"["+v.map(q).join(", ")+"]":q(v);
   return"    {\n"+keys.map(k=>"      "+k+": "+f(k,o[k])).join(",\n")+"\n    }";
@@ -241,7 +242,7 @@ function render(){
 function fill(o){
   $("clist").innerHTML=Object.keys(allC()).sort().map(c=>'<option value="'+esc(c)+'">').join("");
   $("isbn").value=o.isbn||"";$("title").value=o.title||"";$("author").value=o.author||"";
-  $("date").value=(o.date||"").slice(0,7);$("blurb").value=o.blurb||"";$("sug").innerHTML="";$("cv").innerHTML="";
+  $("date").value=(o.date||"").slice(0,7);$("enddate").value=(o.endDate||"").slice(0,7);$("blurb").value=o.blurb||"";$("sug").innerHTML="";$("cv").innerHTML="";
   $("country").value=o.country||"";cchg();autoC=false;
   $("pt").value=o.anchor?o.anchor.join(", "):"";
   const h=Math.random()*360|0,c=o.colors||[hex(h,45,18),hex(h,50,84)];
@@ -429,14 +430,17 @@ function readForm(){
   if(kc){c=kc;if(!$("pt").value.trim())$("pt").value=allC()[kc]}
   const pt=$("pt").value.split(",").map(x=>parseFloat(x));
   if(pt.length!=2||pt.some(isNaN))throw Error("Map point must be “longitude, latitude”.");
-  const ym=$("date").value,od=(cur&&cur.o.date)||"";
-  return Object.assign({},cur?cur.o:{},{title:t,author:a,country:c,isbn:$("isbn").value.replace(/\D/g,""),anchor:pt.map(x=>+x.toFixed(2)),date:ym?(od.startsWith(ym)?od:ym+"-15"):"",blurb:$("blurb").value.trim(),colors:[$("c1").value,$("c2").value]});
+  const ym=$("date").value,od=(cur&&cur.o.date)||"",ey=$("enddate").value;
+  if(ey&&!ym)throw Error("Add the month you started before a “read through” month.");
+  if(ey&&ey<ym)throw Error("“Read through” must be after the start month.");
+  return Object.assign({},cur?cur.o:{},{title:t,author:a,country:c,isbn:$("isbn").value.replace(/\D/g,""),anchor:pt.map(x=>+x.toFixed(2)),date:ym?(od.startsWith(ym)?od:ym+"-15"):"",endDate:ey&&ey>ym?ey+"-15":"",blurb:$("blurb").value.trim(),colors:[$("c1").value,$("c2").value]});
 }
 async function save(){
   const b=$("save");b.disabled=true;
   try{
     const o=readForm(),e=ser(o),ym=(o.date||"").slice(0,7);
-    const clash=ym&&books.some(x=>(!cur||x!==cur.o)&&(x.date||"").slice(0,7)==ym);
+    const ey=(o.endDate||o.date||"").slice(0,7);
+    const clash=ym&&books.some(x=>{if(cur&&x===cur.o||!x.date)return false;const xs=x.date.slice(0,7),xe=(x.endDate||x.date).slice(0,7);return xs<=ey&&ym<=xe});
     if(cur)await commit(mutEdit(e),"Edit book: "+o.title);
     else await commit(mutAdd(e),"Add book: "+o.title);
     closeSheet();

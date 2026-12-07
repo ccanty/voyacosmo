@@ -270,6 +270,19 @@
     return new Date(a.date) - new Date(b.date);
   });
 
+  /* Months as numbers (year*12+month). A book runs from its date's month through endDate's month. */
+  const mIdx = s => { const d = new Date(s); return d.getFullYear() * 12 + d.getMonth(); };
+  const startM = b => mIdx(b.date), endM = b => mIdx(b.endDate || b.date);
+  const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  /* "March", "January – April", or "December 2025 – February 2026" */
+  const spanLabel = b => {
+    const s = new Date(b.date), e = new Date(b.endDate || b.date);
+    if (startM(b) === endM(b)) return MONTH_NAMES[s.getMonth()];
+    return s.getFullYear() === e.getFullYear()
+      ? `${MONTH_NAMES[s.getMonth()]} \u2013 ${MONTH_NAMES[e.getMonth()]}`
+      : `${MONTH_NAMES[s.getMonth()]} ${s.getFullYear()} \u2013 ${MONTH_NAMES[e.getMonth()]} ${e.getFullYear()}`;
+  };
+
   const WORLD_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
   const $ = (s, r = document) => r.querySelector(s);
 
@@ -360,11 +373,12 @@
     });
   }
 
-  /* "This month's pick" hero card: auto-picks whichever book's date falls in the
-     current month, falling back to the most recently read book, then the first book. */
+  /* "This month's pick" hero card: auto-picks whichever book's months (date through endDate)
+     include the current month, falling back to the most recently read book, then the first book. */
   function currentBook() {
     const now = new Date();
-    const inCurrentMonth = b => b.date && (d => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth())(new Date(b.date));
+    const nowM = now.getFullYear() * 12 + now.getMonth();
+    const inCurrentMonth = b => b.date && startM(b) <= nowM && nowM <= endM(b);
     const hit = BOOKS.find(inCurrentMonth);
     if (hit) return hit;
     const past = BOOKS.filter(b => b.date && new Date(b.date) <= now);
@@ -524,9 +538,8 @@
     const now = new Date();
     const nowKey = now.getFullYear() * 12 + now.getMonth();
     const allDated = BOOKS.filter(b => b.date);
-    const monthIdx = b => { const d = new Date(b.date); return d.getFullYear() * 12 + d.getMonth(); };
-    /* Only this month and what's coming. Everything earlier lives in the archive. */
-    let dated = allDated.filter(b => monthIdx(b) >= nowKey);
+    /* Only this month and what's coming (including a book still running). Everything earlier lives in the archive. */
+    let dated = allDated.filter(b => endM(b) >= nowKey);
     if (!dated.length) {
       dated = allDated.slice(-1);
       const n = document.createElement("p");
@@ -544,14 +557,14 @@
       grid.className = "placards";
       dated.filter(b => new Date(b.date).getFullYear() === y).forEach(b => {
         const d = new Date(b.date);
-        const diff = d.getFullYear() * 12 + d.getMonth() - nowKey;
+        const diff = startM(b) <= nowKey && nowKey <= endM(b) ? 0 : startM(b) - nowKey;
         const card = document.createElement("article");
         card.className = "placard" + (diff === 0 ? " now" : diff > 0 ? " upcoming" : "");
         card.appendChild(coverButton(b));
         const txt = document.createElement("div");
         const when = document.createElement("p");
         when.className = "when";
-        when.append(`${MONTHS[d.getMonth()]} \u00b7 ${b.country}`);
+        when.append(`${spanLabel(b)} \u00b7 ${b.country}`);
         if (diff === 0 || diff > 0) {
           const badge = document.createElement("span");
           badge.className = "badge" + (diff > 0 ? " soon" : "");
