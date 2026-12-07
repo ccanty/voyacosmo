@@ -839,6 +839,9 @@
       a.href = "passport.html?id=" + encodeURIComponent(pid) + (a.dataset.tab === "passport" ? "" : "#" + a.dataset.tab);
       if (a.hasAttribute("data-org")) a.hidden = !org;
     });
+    bar.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {   /* tapped tab turns gold right away */
+      bar.querySelectorAll("a").forEach(x => x.removeAttribute("aria-current")); a.setAttribute("aria-current", "page");
+    }));
     bar.hidden = false;
     document.body.classList.add("has-tabbar");
     const np = document.getElementById("navPass"); if (np) np.remove();   /* the bar's Passport tab replaces the menu link */

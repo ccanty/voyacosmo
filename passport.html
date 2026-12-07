@@ -164,7 +164,7 @@
   #tabbar a.tab-home { flex: 0 0 48px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .88rem; padding: 10px 4px; border-radius: 10px; white-space: nowrap; }
   #tabbar button { flex: 1; max-width: 200px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; padding: 10px 4px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
   #tabbar button[hidden] { display: none; }
-  #tabbar button[aria-current="page"] { color: var(--star); background: rgba(240,178,92,.12); }
+  #tabbar button[aria-current="page"], #tabbar a.tab-home[aria-current="page"] { color: var(--star); background: rgba(240,178,92,.12); }
   #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
 
   .a2hs { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
@@ -723,6 +723,9 @@
     if (name === "books") renderBooks();
   }
   document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  document.querySelectorAll("#tabbar a.tab-home").forEach(a => a.addEventListener("click", () => {   /* Home turns gold right away */
+    document.querySelectorAll("#tabbar button").forEach(b => b.setAttribute("aria-current", "false")); a.setAttribute("aria-current", "page");
+  }));
 
   /* ---- Pitch form ---- */
   function buildPitch() {
