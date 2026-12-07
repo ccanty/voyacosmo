@@ -127,16 +127,12 @@
   .booklet { position: relative; perspective: 1800px; touch-action: pan-y; }
   .booklet .page.visas { margin-bottom: 0; }
   /* The turning sheet: front = a visa page, back = blank paper, so the whole turn is visible both ways */
-  .booklet .sheet { position: absolute; top: 0; left: 0; right: 0; z-index: 3; transform-origin: left center; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; pointer-events: none; }
+  .booklet .sheet { will-change: transform; position: absolute; top: 0; left: 0; right: 0; z-index: 3; transform-origin: left center; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; pointer-events: none; }
   .booklet .sheet > .page { margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .booklet .sheet > .backside { position: absolute; inset: 0; border-radius: 14px 6px 6px 14px; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden;
     background: repeating-linear-gradient(65deg, rgba(150,90,60,.04) 0 1px, transparent 1px 9px), linear-gradient(270deg, rgba(60,40,10,.25), rgba(60,40,10,0) 30%), var(--page);
     box-shadow: inset 0 0 0 1px var(--page-edge), 0 14px 34px rgba(0,0,0,.45); }
   .booklet .sheet > .shade { position: absolute; inset: 0; border-radius: 6px 14px 14px 6px; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(90deg, rgba(40,25,5,0), rgba(40,25,5,.32)); opacity: 0; }
-  .booklet .sheet.fwd { animation: turnFwd .75s cubic-bezier(.35,.1,.3,1) forwards; }
-  .booklet .sheet.back { animation: turnBack .75s cubic-bezier(.35,.1,.3,1) forwards; }
-  .booklet .sheet.fwd > .shade { animation: shade .75s ease-in forwards; }
-  .booklet .sheet.back > .shade { opacity: 1; animation: unshade .75s ease-out forwards; }
   @keyframes turnFwd { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
   @keyframes turnBack { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
   @keyframes shade { to { opacity: 1; } }
@@ -148,10 +144,6 @@
     background: linear-gradient(225deg, var(--night) 0 49%, transparent 50%), linear-gradient(45deg, #f4efe2 0, #d6ccb2 48%, transparent 50%);
     filter: drop-shadow(-3px 3px 3px rgba(60,40,10,.25)); transform-origin: top right; }
   .visas .dogear:focus-visible { outline: 3px solid #27358f; outline-offset: 2px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .visas .dogear.hint { animation: peel 1.6s .8s ease-in-out 2; }
-  }
-  @keyframes peel { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.35); } }
   .visas.quiet .cell svg.stamp:not(.press) { animation: none !important; }
   .visas .yrnav { display: flex; align-items: center; gap: 4px; }
   .visas .yrnav { gap: 8px; }
@@ -621,7 +613,7 @@
       sec.append(grid);
       if (at < years.length - 1) {
         sec.classList.add("eared");
-        const ear = document.createElement("button"); ear.type = "button"; ear.className = "dogear" + (quiet ? "" : " hint");
+        const ear = document.createElement("button"); ear.type = "button"; ear.className = "dogear";
         ear.setAttribute("aria-label", `Turn to ${years[at + 1]}`);
         ear.addEventListener("click", () => turnTo(at + 1));
         sec.append(ear);
@@ -668,9 +660,21 @@
         /* the newer page swings back over from the left, blank side first */
         sheet.append(newPage, backside, shade);
       }
+      /* Start from the turned-away angle for a backward turn, so the first frame is never the finished page */
+      sheet.style.transform = fwd ? "rotateY(0deg)" : "rotateY(-180deg)";
       book.append(sheet);
-      sheet.addEventListener("animationend", e => { if (e.target === sheet) done(); });
-      setTimeout(done, 1000);  /* safety net */
+      /* Keyframes spend most of the time on the half you can see: the part over the page */
+      const turn = fwd
+        ? [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-90deg)", offset: .72 }, { transform: "rotateY(-180deg)" }]
+        : [{ transform: "rotateY(-180deg)" }, { transform: "rotateY(-90deg)", offset: .28 }, { transform: "rotateY(0deg)" }];
+      const shadeK = fwd ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }];
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!sheet.animate) { done(); return; }
+        const a = sheet.animate(turn, { duration: 820, easing: "ease-in-out", fill: "forwards" });
+        shade.animate(shadeK, { duration: 820, easing: "ease-in-out", fill: "forwards" });
+        a.onfinish = done;
+      }));
+      setTimeout(done, 1300);  /* safety net */
       if (navigator.vibrate) navigator.vibrate(8);
     }
     /* swipe left = older year, swipe right = newer year */
