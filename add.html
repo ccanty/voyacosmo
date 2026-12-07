@@ -153,9 +153,9 @@ summary{padding:10px 0;color:var(--gold);cursor:pointer}
 <div id="toast"></div>
 
 <script>
-const REPO="ccanty/voyacosmo",API="https://api.github.com/repos/"+REPO+"/contents/index.html",TAG="const BOOKS_RAW = [";
+const REPO="ccanty/voyacosmo",API="https://api.github.com/repos/"+REPO+"/contents/books.js",SAPI="https://api.github.com/repos/"+REPO+"/contents/index.html",TAG="const BOOKS_RAW = [";
 const $=id=>document.getElementById(id),q=JSON.stringify;
-let src="",sha="",books=[],known={},cur=null;
+let src="",sha="",ssrc="",ssha="",books=[],known={},cur=null;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tok=()=>{try{return localStorage.getItem("gh")||""}catch(e){return ""}};
 const H=()=>({Authorization:"Bearer "+tok(),Accept:"application/vnd.github+json"});
@@ -166,7 +166,7 @@ function hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n
 
 /* ---- read BOOKS_RAW without touching anything else in the file ---- */
 function parse(){
-  const s=src.indexOf(TAG);if(s<0)throw Error("BOOKS_RAW not found in index.html.");
+  const s=src.indexOf(TAG);if(s<0)throw Error("BOOKS_RAW not found in books.js.");
   const a=s+TAG.length,re=/\n[ \t]*\];/g;re.lastIndex=a;const m=re.exec(src);
   if(!m)throw Error("Closing ]; not found.");
   const arr=src.slice(a,m.index),ch=[];let d=0,st=0,qt=null;
@@ -189,6 +189,13 @@ async function load(){
   else{const r2=await fetch(API,{headers:Object.assign(H(),{Accept:"application/vnd.github.raw+json"}),cache:"no-store"});if(!r2.ok)throw Error("GitHub error "+r2.status+" reading the file");src=await r2.text()}
   rebuild();
 }
+async function loadSite(){
+  const r=await fetch(SAPI,{headers:H(),cache:"no-store"});
+  if(!r.ok)throw Error("GitHub error "+r.status);
+  const j=await r.json();ssha=j.sha;
+  if(j.content&&j.encoding=="base64")ssrc=dec(j.content);
+  else{const r2=await fetch(SAPI,{headers:Object.assign(H(),{Accept:"application/vnd.github.raw+json"}),cache:"no-store"});if(!r2.ok)throw Error("GitHub error "+r2.status+" reading index.html");ssrc=await r2.text()}
+}
 function rebuild(){
   books=parse().ch.map(c=>c.o);known={};
   books.forEach(b=>{if(b.country&&b.anchor&&!known[b.country])known[b.country]=b.anchor.join(", ")});
@@ -201,10 +208,10 @@ function ser(o){
 }
 async function commit(fn,msg,whole){
   for(let n=0;;n++){
-    const out=whole?fn(src):(p=>src.slice(0,p.a)+fn(p)+src.slice(p.z))(parse());
-    const r=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:msg,content:enc(out),sha})});
-    if(r.ok){const j=await r.json();src=out;sha=j.content.sha;rebuild();render();return}
-    if(r.status==409&&n<2){await new Promise(f=>setTimeout(f,1500));await load();continue}
+    const out=whole?fn(ssrc):(p=>src.slice(0,p.a)+fn(p)+src.slice(p.z))(parse());
+    const r=await fetch(whole?SAPI:API,{method:"PUT",headers:H(),body:JSON.stringify({message:msg,content:enc(out),sha:whole?ssha:sha})});
+    if(r.ok){const j=await r.json();if(whole){ssrc=out;ssha=j.content.sha}else{src=out;sha=j.content.sha;rebuild();render()}return}
+    if(r.status==409&&n<2){await new Promise(f=>setTimeout(f,1500));if(whole)await loadSite();else await load();continue}
     throw Error(r.status==409?"The site changed while saving. Reload and try again.":"Commit failed ("+r.status+")");
   }
 }
@@ -330,25 +337,25 @@ function showDiag(txt){
   const t=$("diag");t.hidden=false;t.value=txt;t.select();
   try{navigator.clipboard.writeText(txt).then(()=>toast("Copied. Paste it into Claude."),()=>toast("Select all and copy this text."))}catch(e){toast("Select all and copy this text.")}
 }
-async function needSrc(){if(src)return true;try{await load();return true}catch(e){showDiag("Couldn't load index.html: "+e.message);return false}}
+async function needSrc(){if(ssrc)return true;try{await loadSite();return true}catch(e){showDiag("Couldn't load index.html: "+e.message);return false}}
 async function coverCode(){
   if(!await needSrc())return;
-  const L=src.split("\n").filter(l=>/openlibrary|cover/i.test(l)&&!/^\s*(\/\/|blurb|title)/.test(l)).slice(0,14).map(l=>l.trim().slice(0,240));
+  const L=ssrc.split("\n").filter(l=>/openlibrary|cover/i.test(l)&&!/^\s*(\/\/|blurb|title)/.test(l)).slice(0,14).map(l=>l.trim().slice(0,240));
   showDiag(L.join("\n")||"No cover code found.");
 }
 async function siteCode(){
   if(!await needSrc())return;
-  const css=[...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join("\n");
+  const css=[...ssrc.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join("\n");
   const u=a=>[...new Set(a)],o=[],sec=(t,a)=>{o.push("== "+t+" ==");a.forEach(x=>o.push(x))};
   const roots=[...css.matchAll(/:root[^{]*\{[^}]*\}/g)].map(m=>m[0].replace(/\s+/g," ").slice(0,1500));
   sec("ROOT VARS",roots.length?roots:["(none)"]);
-  sec("HEAD",[...src.matchAll(/<(?:title|link|meta)\b[^>]*>/gi)].map(m=>m[0].slice(0,200)).slice(0,12));
+  sec("HEAD",[...ssrc.matchAll(/<(?:title|link|meta)\b[^>]*>/gi)].map(m=>m[0].slice(0,200)).slice(0,12));
   sec("FONTS",u([...css.matchAll(/font-family\s*:[^;}]+/g)].map(m=>m[0].trim())).slice(0,10));
-  sec("SECTIONS",[...src.matchAll(/<(?:header|nav|main|section|footer|aside)\b[^>]*>/gi)].map(m=>m[0].slice(0,160)).slice(0,25));
+  sec("SECTIONS",[...ssrc.matchAll(/<(?:header|nav|main|section|footer|aside)\b[^>]*>/gi)].map(m=>m[0].slice(0,160)).slice(0,25));
   const hx=css.match(/#[0-9a-fA-F]{3,8}\b/g)||[];
   sec("HEX COLORS IN CSS",[u(hx.map(x=>x.toLowerCase())).slice(0,30).join(" ")]);
-  sec("SCRIPT VARIABLES",[[...src.matchAll(/^\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/gm)].map(m=>m[1]).slice(0,40).join(", ")]);
-  sec("SIZE",[src.length+" chars, "+src.split("\n").length+" lines; css "+css.length+" chars; hex colors "+hx.length+"; var() uses "+(css.match(/var\(--/g)||[]).length]);
+  sec("SCRIPT VARIABLES",[[...ssrc.matchAll(/^\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/gm)].map(m=>m[1]).slice(0,40).join(", ")]);
+  sec("SIZE",[ssrc.length+" chars, "+ssrc.split("\n").length+" lines; css "+css.length+" chars; hex colors "+hx.length+"; var() uses "+(css.match(/var\(--/g)||[]).length]);
   showDiag(o.join("\n"));
 }
 function openSettings(){$("settings").hidden=false;$("fab").hidden=true;$("settings").scrollTop=0}
@@ -366,10 +373,10 @@ function setV(t,n,v,i){const b=roots(t)[i];if(!b)return t;const re=new RegExp("(
 const fontName=v=>{const m=(v||"").match(/"([^"]+)"/);return m?m[1]:""};
 async function openLook(){
   if(!await needSrc())return;
-  LK={};CV.forEach(([k])=>LK[k]=getV(src,k,0)||"#000000");
-  LK.cw=parseInt(getV(src,"cover-w",0))||170;LK.gap=parseInt(getV(src,"gap",0))||32;
-  LK.hasM=getV(src,"cover-w",1)!=null;LK.mcw=parseInt(getV(src,"cover-w",1))||130;LK.mgap=parseInt(getV(src,"gap",1))||22;
-  LK.head=fontName(getV(src,"serif",0));LK.body=fontName(getV(src,"sans",0));
+  LK={};CV.forEach(([k])=>LK[k]=getV(ssrc,k,0)||"#000000");
+  LK.cw=parseInt(getV(ssrc,"cover-w",0))||170;LK.gap=parseInt(getV(ssrc,"gap",0))||32;
+  LK.hasM=getV(ssrc,"cover-w",1)!=null;LK.mcw=parseInt(getV(ssrc,"cover-w",1))||130;LK.mgap=parseInt(getV(ssrc,"gap",1))||22;
+  LK.head=fontName(getV(ssrc,"serif",0));LK.body=fontName(getV(ssrc,"sans",0));
   LK0=Object.assign({},LK);
   lookUI();$("look").hidden=false;$("look").scrollTop=0;
 }
@@ -407,7 +414,7 @@ function lookEdit(t){
 async function lookSave(){
   const b=$("lsave");b.disabled=true;
   try{
-    if(lookEdit(src)===src){toast("Nothing changed yet.");b.disabled=false;return}
+    if(lookEdit(ssrc)===ssrc){toast("Nothing changed yet.");b.disabled=false;return}
     await commit(lookEdit,"Update site appearance",true);
     LK0=Object.assign({},LK);
     toast("Saved. Live in 1–2 min, then hard-refresh the site.");
