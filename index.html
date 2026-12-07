@@ -811,6 +811,16 @@
   setInterval(renderNowReading, 3600000);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(buildTrack, 250); });
 </script>
+<script>
+  /* Menu: the link you tap turns gold (Home by default, or the section in the address, e.g. #countries) */
+  (function () {
+    const links = [...document.querySelectorAll('nav.main a[href^="#"]')];
+    function pick(a) { links.forEach(l => l.removeAttribute("aria-current")); if (a) a.setAttribute("aria-current", "page"); }
+    links.forEach(a => a.addEventListener("click", () => pick(a)));
+    const h = location.hash && links.find(a => a.getAttribute("href") === location.hash);
+    if (h) pick(h);
+  })();
+</script>
 <nav id="tabbar" hidden aria-label="App">
   <a href="#top" class="tab-home" aria-current="page" aria-label="Voyacosmo home page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg></a>
   <a data-tab="passport">Passport</a>
